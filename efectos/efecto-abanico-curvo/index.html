@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Abanico curvo de fotos</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #efe6da; font-family: "Inter", "Segoe UI", system-ui, sans-serif; }
+  .fit { position: fixed; inset: 0; display: grid; place-items: center; }
+  .stage { position: relative; width: 1908px; height: 860px; flex: none; overflow: hidden; touch-action: pan-y; cursor: grab;
+    background: radial-gradient(ellipse 60% 60% at 50% 0%, #f8f1e7, #efe6da 70%); user-select: none; }
+  .stage.drag { cursor: grabbing; }
+  .card { position: absolute; left: 954px; top: 2290px; width: 350px; height: 500px; border-radius: 26px; background: #ddd center / cover;
+    box-shadow: 0 30px 60px rgba(60, 40, 20, .28), 0 6px 14px rgba(60, 40, 20, .18); will-change: transform; }
+  .dome, .label, .hint { z-index: 200; }
+  .dome { position: absolute; left: 50%; top: 612px; width: 2500px; height: 1400px; margin-left: -1250px; border-radius: 50%;
+    background: radial-gradient(ellipse 50% 30% at 50% 0%, #2a2420, #141110 60%); box-shadow: 0 -20px 60px rgba(30, 20, 10, .25); }
+  .label { position: absolute; left: 0; right: 0; top: 782px; display: flex; align-items: center; justify-content: center; gap: 26px;
+    color: #f1e4d1; font: 700 15px/1 "Inter", "Segoe UI", sans-serif; letter-spacing: .38em; }
+  .label::before, .label::after { content: ""; width: 44px; height: 1px; background: rgba(241, 228, 209, .45); }
+  .hint { position: absolute; left: 0; right: 0; top: 816px; text-align: center; color: rgba(241, 228, 209, .5); font-size: 13px; letter-spacing: .08em; }
+</style>
+</head>
+<body>
+<div class="fit"><div class="stage" id="stage" aria-label="Galería curva de fotos: arrastra para girarla">
+  <div id="cards"></div>
+  <div class="dome"></div>
+  <div class="label">GALERÍA CURVA</div>
+  <div class="hint">arrastra para girar</div>
+</div></div>
+<script>
+// Fotos de stock de demo (picsum.photos) en fotos/01.jpg … 12.jpg.
+const N = 12, STEP = 11.5, R = 1930;  // grados entre tarjetas y radio del arco (pivote muy abajo del panel)
+const DRIFT = 1.6;                     // grados/s que gira solo cuando nadie lo toca
+const SPAN = N * STEP;                 // el abanico es un anillo: lo que sale por un lado entra por el otro
+
+const box = document.getElementById('cards'), stage = document.getElementById('stage');
+const cards = Array.from({ length: N }, (_, i) => {
+  const c = document.createElement('div'); c.className = 'card';
+  c.style.backgroundImage = `url(fotos/${String(i + 1).padStart(2, '0')}.jpg)`; box.appendChild(c); return c;
+});
+
+let offset = 0, vel = DRIFT, dragging = false, lastX = 0, lastT = 0;
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function render() {
+  cards.forEach((c, i) => {
+    let a = ((i * STEP + offset) % SPAN + SPAN) % SPAN - SPAN / 2; // ángulo en [-SPAN/2, SPAN/2)
+    c.style.transform = `translate(-50%, -50%) rotate(${a}deg) translateY(${-R}px)`;
+    c.style.zIndex = 100 - Math.round(Math.abs(a)); // la del centro queda encima
+  });
+}
+let prev = performance.now();
+function tick(now) {
+  const dt = Math.min(.05, (now - prev) / 1000); prev = now;
+  if (!dragging && !reduce) { vel += (DRIFT - vel) * Math.min(1, dt * 1.5); offset += vel * dt; } // inercia que vuelve al giro lento
+  render(); requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+
+const scale = () => stage.getBoundingClientRect().width / 1908;
+stage.addEventListener('pointerdown', e => { dragging = true; lastX = e.clientX; lastT = e.timeStamp; vel = 0; stage.classList.add('drag'); stage.setPointerCapture(e.pointerId); });
+stage.addEventListener('pointermove', e => {
+  if (!dragging) return;
+  const d = (e.clientX - lastX) / scale() / R * 180 / Math.PI;  // px arrastrados → grados sobre el arco
+  offset += d; vel = Math.max(-60, Math.min(60, d / Math.max(.001, (e.timeStamp - lastT) / 1000))); lastX = e.clientX; lastT = e.timeStamp;
+});
+const end = () => { dragging = false; stage.classList.remove('drag'); };
+stage.addEventListener('pointerup', end); stage.addEventListener('pointercancel', end);
+
+const fit = () => stage.style.transform = `scale(${Math.min(innerWidth / 1908, innerHeight / 860)})`;
+fit(); addEventListener('resize', fit);
+</script>
+</body>
+</html>

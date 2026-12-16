@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Acordeón de paneles</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #0c0a14;
+    font: 14px/1.5 "Inter", "Segoe UI", system-ui, sans-serif; color: #f3f0ff; }
+  .fit { position: fixed; inset: 0; display: grid; place-items: center; }
+  .stage { position: relative; width: 1292px; height: 568px; flex: none; padding: 14px 36px 30px;
+    background: radial-gradient(ellipse 60% 50% at 30% 100%, rgba(139, 92, 246, .22), transparent 70%),
+                radial-gradient(ellipse 50% 40% at 90% 0%, rgba(236, 72, 153, .14), transparent 70%), #0c0a14; }
+  .acc { display: flex; gap: 10px; height: 100%; }
+
+  .panel { position: relative; flex: 0 0 84px; border: 0; padding: 0; border-radius: 18px; overflow: hidden; cursor: pointer;
+    background: #1a1625 center / cover; color: inherit; font: inherit; text-align: left;
+    transition: flex-basis .65s cubic-bezier(.7, 0, .2, 1), box-shadow .4s; }
+  .panel.on { flex-basis: 570px; flex-grow: 1; cursor: default;
+    box-shadow: 0 0 0 1.5px rgba(167, 139, 250, .7), 0 20px 60px rgba(139, 92, 246, .25); }
+  .panel::before { content: ""; position: absolute; inset: 0; transition: background .5s;
+    background: linear-gradient(180deg, rgba(12, 10, 20, .15), rgba(12, 10, 20, .65)); }
+  .panel.on::before { background: linear-gradient(90deg, rgba(12, 10, 20, .85) 0%, rgba(12, 10, 20, .35) 60%, rgba(12, 10, 20, .1)); }
+  .panel:focus-visible { outline: 2px solid #c4b5fd; outline-offset: 3px; }
+
+  .ico { position: absolute; top: 20px; left: 28px; width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center;
+    background: rgba(255, 255, 255, .92); color: #6d28d9; font-size: 15px; transition: left .65s cubic-bezier(.7, 0, .2, 1); }
+  .panel.on .ico { left: 26px; }
+  .vlabel { position: absolute; left: 50%; bottom: 24px; transform: translateX(-50%); writing-mode: vertical-rl;
+    white-space: nowrap; font-weight: 700; font-size: 16px; transition: opacity .25s; }
+  .panel.on .vlabel { opacity: 0; }
+
+  .body { display: block; position: absolute; left: 26px; right: 26px; bottom: 22px; width: 520px; opacity: 0; transform: translateY(14px);
+    transition: opacity .2s, transform .2s; pointer-events: none; }
+  .panel.on .body { opacity: 1; transform: none; transition: opacity .45s .35s, transform .45s .35s cubic-bezier(.2, .8, .2, 1); pointer-events: auto; }
+  .tag { position: absolute; top: 25px; left: 66px; font-size: 13px; color: rgba(255, 255, 255, .75); opacity: 0; transition: opacity .3s; }
+  .panel.on .tag { opacity: 1; transition: opacity .4s .4s; }
+  h2 { margin: 0 0 8px; font-size: 46px; line-height: 1; letter-spacing: -.02em; }
+  .body p { margin: 0 0 16px; color: rgba(243, 240, 255, .8); max-width: 470px; }
+  .minis { display: flex; gap: 8px; margin-bottom: 16px; }
+  .mini { display: flex; align-items: center; gap: 10px; width: 170px; padding: 7px; border-radius: 10px;
+    background: rgba(20, 16, 32, .65); border: 1px solid rgba(167, 139, 250, .22); backdrop-filter: blur(6px); }
+  .mini i { width: 42px; height: 42px; border-radius: 7px; background: center / cover; flex: none; }
+  .mini b { display: block; font-size: 13px; } .mini small { color: #c4b5fd; font-weight: 600; }
+  .btns { display: flex; gap: 8px; }
+  .btn { padding: 9px 18px; border-radius: 9px; font-weight: 600; font-size: 13px; background: #a78bfa; color: #160f29; }
+  .btn.ghost { background: transparent; color: #fff; border: 1px solid rgba(255, 255, 255, .3); }
+
+  @media (prefers-reduced-motion: reduce) { .panel, .panel .body, .ico { transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="fit"><div class="stage" id="stage"><div class="acc" id="acc" role="tablist" aria-label="Colecciones"></div></div></div>
+<script>
+// Fotos de stock de demo (picsum.photos) en fotos/01.jpg … 08.jpg. Cambia textos y fotos por los tuyos.
+const PANELS = [
+  ['Retratos', '◐', 'Estudio Luz', 'Retratos con luz natural y tonos cálidos para marcas personales y campañas.'],
+  ['Bosques', '♣', 'Colección Verde', 'Tomas aéreas de bosques en otoño: texturas ricas para fondos y portadas.'],
+  ['Ciudades', '▦', 'Urbano', 'Arquitectura, puentes y calles con carácter para proyectos editoriales.'],
+  ['Desiertos', '◒', 'Horizonte', 'Paisajes mínimos de arena y cielo, ideales para mensajes limpios.'],
+  ['Rutas', '➤', 'En Camino', 'Carreteras entre montañas para hablar de viaje, avance y libertad.'],
+  ['Costas', '≈', 'Mar Abierto', 'Agua turquesa y acantilados con colores intensos y mucha luz.'],
+  ['Nieve', '❄', 'Altura', 'Montañas nevadas y pinos en niebla para un tono sereno y premium.'],
+  ['Niebla', '☁', 'Atmósfera', 'Escenas con bruma y siluetas para historias con misterio.'],
+];
+const AUTOPLAY_MS = 3500;
+const img = i => `fotos/${String(i % PANELS.length + 1).padStart(2, '0')}.jpg`;
+const acc = document.getElementById('acc');
+
+acc.innerHTML = PANELS.map(([t, ico, tag, desc], i) => `
+  <div class="panel" role="tab" tabindex="0" aria-label="${t}" style="background-image:url(${img(i)})">
+    <span class="ico" aria-hidden="true">${ico}</span><span class="tag">${tag}</span>
+    <span class="vlabel">${t}</span>
+    <div class="body"><h2>${t}</h2><p>${desc}</p>
+      <span class="minis">${[1, 2, 3].map(k => `<span class="mini"><i style="background-image:url(${img(i + k)})"></i>
+        <span><b>${t} ${['Pro', 'Plus', 'Lite'][k - 1]}</b><small>$${[12, 8, 5][k - 1]} / pack</small></span></span>`).join('')}</span>
+      <span class="btns"><span class="btn">Ver colección →</span><span class="btn ghost">Descargar muestra</span></span>
+    </div>
+  </div>`).join('');
+
+const panels = [...acc.children];
+let active = 0, hovering = false;
+function open(i) { active = i; panels.forEach((p, k) => { p.classList.toggle('on', k === i); p.setAttribute('aria-selected', k === i); }); }
+panels.forEach((p, i) => { p.addEventListener('mouseenter', () => open(i)); p.addEventListener('focus', () => open(i)); p.addEventListener('click', () => open(i)); });
+acc.addEventListener('mouseenter', () => hovering = true);
+acc.addEventListener('mouseleave', () => hovering = false);
+setInterval(() => { if (!hovering) open((active + 1) % panels.length); }, AUTOPLAY_MS); // avanza solo mientras nadie lo toca
+open(0);
+
+const stage = document.getElementById('stage');
+const fit = () => stage.style.transform = `scale(${Math.min(innerWidth / 1292, innerHeight / 568)})`;
+fit(); addEventListener('resize', fit);
+</script>
+</body>
+</html>

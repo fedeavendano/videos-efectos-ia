@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Catálogo de efectos web</title>
+<style>
+  :root { --bg:#0e0f13; --card:#17181e; --line:#26272f; --txt:#f2f2f4; --mut:#9a9ba6; --acc:#c8f560; }
+  * { box-sizing:border-box; margin:0; }
+  body { background:var(--bg); color:var(--txt); font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif; padding:40px 28px 56px; }
+  header { max-width:1500px; margin:0 auto 28px; display:flex; align-items:end; justify-content:space-between; gap:16px; flex-wrap:wrap; }
+  h1 { font-size:clamp(26px,3vw,40px); letter-spacing:-.02em; line-height:1.1; }
+  h1 span { color:var(--acc); }
+  header p { color:var(--mut); }
+  .sub { text-align:right; }
+  .dl { color:var(--txt); margin-top:4px; }
+  .dl strong { color:var(--acc); font-weight:600; }
+  @media (max-width:700px) { .sub { text-align:left; } }
+  .grid { max-width:1500px; margin:0 auto; display:grid; grid-template-columns:repeat(4,1fr); gap:18px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; overflow:hidden; transition:transform .25s ease, border-color .25s ease; }
+  .card:hover { transform:translateY(-3px); border-color:#3a3c48; }
+  .card video { display:block; width:100%; aspect-ratio:16/10; object-fit:cover; background:#000; }
+  .info { padding:12px 14px 14px; display:flex; gap:10px; align-items:baseline; }
+  .num { color:var(--acc); font:600 12px/1 ui-monospace,monospace; }
+  .info h2 { font-size:15px; font-weight:600; }
+  .info p { color:var(--mut); font-size:13px; margin-top:2px; }
+  @media (max-width:1100px) { .grid { grid-template-columns:repeat(2,1fr); } }
+  @media (max-width:560px)  { .grid { grid-template-columns:1fr; } body { padding:24px 16px; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Catálogo de <span>efectos web</span></h1>
+  <div class="sub"><p>22 efectos · cada uno incluye HTML + prompt para recrearlo</p>
+  <p class="dl">📥 Descarga los archivos en la comunidad <strong>Recursos IA</strong> → <strong>Recursos Generales</strong></p></div>
+</header>
+
+<main class="grid">
+  <article class="card"><video src="previews/01.mp4" muted loop playsinline preload="metadata"></video>
+    <div class="info"><span class="num">01</span><div><h2>Mosaico de fotos</h2><p>Cuadritos que se unen y forman una imagen</p></div></div></article>
+  <article class="card"><video src="previews/02.mp4" muted loop playsinline preload="metadata"></video>
+    <div class="info"><span class="num">02</span><div><h2>Carrusel en cilindro 3D</h2><p>Tarjetas girando en un anillo 3D</p></div></div></article>
+  <article class="card"><video src="previews/03.mp4" muted loop playsinline preload="metadata"></video>
+    <div class="info"><span class="num">03</span><div><h2>Chat de vidrio</h2><p>Mensajes animados sobre fondo fotográfico</p></div></div></article>
+  <article class="card"><video src="previews/04.mp4" muted loop playsinline preload="metadata"></video>
+    <div class="info"><span class="num">04</span><div><h2>Acordeón de paneles</h2><p>Paneles que se expanden al pasar</p></div></div></article>
+  <article class="card"><video src="previews/05.mp4" muted loop playsinline preload="metadata"></video>
+    <div class="info"><span class="num">05</span><div><h2>Marquesina de logos</h2><p>Filas infinitas en direcciones opuestas</p></div></div></article>
+  <article class="card"><video src="previews/06.mp4" muted loop playsinline preload="metadata"></video>
+    <div class="info"><span class="num">06</span><div><h2>Abanico curvo</h2><p>Galería en arco arrastrable con inercia</p></div></div></article>
+  <article class="card"><video src="previews/07.mp4" muted loop playsinline preload="metadata"></video>
+    <div class="info"><span class="num">07</span><div><h2>Lista con imagen flotante</h2><p>La foto sigue al cursor en cada fila</p></div></div></article>
+  <article class="card"><video src="previews/08.mp4" muted loop playsinline preload="metadata"></video>
+    <div class="info"><span class="num">08</span><div><h2>Texto en contorno</h2><p>Marquesina tipográfica que se rellena al pasar</p></div></div></article>
+  <article class="card"><video src="previews/09.mp4" muted loop playsinline preload="metadata"></video>
+    <div class="info"><span class="num">09</span><div><h2>Borde brillante</h2><p>El borde de la tarjeta se ilumina cerca del cursor</p></div></div></article>
+  <article class="card"><video src="previews/10.mp4" muted loop playsinline preload="metadata"></video>
+    <div class="info"><span class="num">10</span><div><h2>Cargador de puntos</h2><p>Indicadores de carga en matriz de 3×3</p></div></div></article>
+  <article class="card"><video src="previews/11.mp4" muted loop playsinline preload="metadata"></video>
+    <div class="info"><span class="num">11</span><div><h2>Credencial de vidrio 3D</h2><p>Tarjeta de vidrio que se inclina con el mouse</p></div></div></article>
+  <article class="card"><video src="previews/12.mp4" muted loop playsinline preload="metadata"></video>
+    <div class="info"><span class="num">12</span><div><h2>Cuadrícula que revela color</h2><p>Fotos en gris que se colorean al pasar</p></div></div></article>
+  <article class="card"><video src="previews/13.mp4" muted loop playsinline preload="metadata"></video>
+    <div class="info"><span class="num">13</span><div><h2>Menú fluido</h2><p>Filas a pantalla completa con banda de marquesina</p></div></div></article>
+  <article class="card"><video src="previews/14.mp4" muted loop playsinline preload="metadata"></video>
+    <div class="info"><span class="num">14</span><div><h2>Menú lateral escalonado</h2><p>Capas de color que entran desde la derecha</p></div></div></article>
+  <article class="card"><video src="previews/15.mp4" muted loop playsinline preload="metadata"></video>
+    <div class="info"><span class="num">15</span><div><h2>Menú en tarjetas</h2><p>La navegación se despliega en tarjetas</p></div></div></article>
+  <article class="card"><video src="previews/16.mp4" muted loop playsinline preload="metadata"></video>
+    <div class="info"><span class="num">16</span><div><h2>Muro de galería 3D</h2><p>Muro infinito de fotos inclinado en 3D</p></div></div></article>
+  <article class="card"><video src="previews/17.mp4" muted loop playsinline preload="metadata"></video>
+    <div class="info"><span class="num">17</span><div><h2>Asistente por pasos</h2><p>Onboarding de 4 pasos con transiciones</p></div></div></article>
+  <article class="card"><video src="previews/18.mp4" muted loop playsinline preload="metadata"></video>
+    <div class="info"><span class="num">18</span><div><h2>Razonamiento IA</h2><p>Bloque “Pensando…” con temporizador</p></div></div></article>
+  <article class="card"><video src="previews/19.mp4" muted loop playsinline preload="metadata"></video>
+    <div class="info"><span class="num">19</span><div><h2>Selector de formato</h2><p>Desplegable con resaltado deslizante</p></div></div></article>
+  <article class="card"><video src="previews/20.mp4" muted loop playsinline preload="metadata"></video>
+    <div class="info"><span class="num">20</span><div><h2>Tarjetas apiladas</h2><p>Tarjetas que se apilan al hacer scroll</p></div></div></article>
+  <article class="card"><video src="previews/21.mp4" muted loop playsinline preload="metadata"></video>
+    <div class="info"><span class="num">21</span><div><h2>Logo reveal</h2><p>Animación de entrada para tu logo</p></div></div></article>
+  <article class="card"><video src="previews/22.mp4" muted loop playsinline preload="metadata"></video>
+    <div class="info"><span class="num">22</span><div><h2>Logo cromo 3D</h2><p>Tu logo en metal cromado 3D con brillo</p></div></div></article>
+</main>
+<script>
+  // reproduce solo los videos visibles para no cargar los 22 a la vez
+  const io = new IntersectionObserver(es => es.forEach(e => e.isIntersecting ? e.target.play().catch(()=>{}) : e.target.pause()), { rootMargin: '200px' });
+  document.querySelectorAll('video').forEach(v => io.observe(v));
+</script>
+</body>
+</html>

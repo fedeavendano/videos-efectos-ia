@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Carrusel en cilindro 3D</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #050b16;
+    font: 600 15px/1.3 "Inter", "Segoe UI", system-ui, sans-serif; color: #eaf6ff; }
+  .fit { position: fixed; inset: 0; display: grid; place-items: center; }
+  .stage { position: relative; width: 1306px; height: 490px; flex: none; overflow: hidden;
+    background:
+      radial-gradient(ellipse 55% 70% at 50% 0%, rgba(0, 214, 201, .38), transparent 70%),
+      radial-gradient(ellipse 40% 50% at 85% 100%, rgba(64, 120, 255, .25), transparent 70%),
+      linear-gradient(180deg, #0a1c33, #050b16 85%); }
+
+  /* ---------- cilindro ---------- */
+  .scene { position: absolute; inset: 0; perspective: 1100px; perspective-origin: 50% 45%; }
+  .ring { position: absolute; left: 50%; top: 52px; width: 0; height: 0; transform-style: preserve-3d;
+    animation: spin 24s linear infinite; }
+  .scene:hover .ring { animation-play-state: paused; } /* pasa el mouse para detenerlo */
+  @keyframes spin { from { transform: translateZ(-780px) rotateY(0deg); } to { transform: translateZ(-780px) rotateY(-360deg); } }
+  .card { position: absolute; left: -140px; top: 0; width: 280px; height: 370px; border-radius: 20px; overflow: hidden;
+    backface-visibility: hidden; background: #0b1a2c center / cover;
+    box-shadow: 0 0 0 1px rgba(120, 255, 240, .25), 0 20px 50px rgba(0, 0, 0, .55), 0 0 40px rgba(0, 214, 201, .12); }
+  .card::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 55%, rgba(2, 10, 20, .75)); }
+  .card span { position: absolute; left: 16px; bottom: 16px; z-index: 1; padding: 7px 12px; border-radius: 10px;
+    background: rgba(6, 22, 36, .7); backdrop-filter: blur(8px); border: 1px solid rgba(120, 255, 240, .25); font-size: 14px; }
+
+  /* ---------- partículas ---------- */
+  .dot { position: absolute; width: 4px; height: 4px; border-radius: 50%; background: #5ff5e4; opacity: .5;
+    animation: float var(--d) ease-in-out infinite alternate; }
+  @keyframes float { to { transform: translate(var(--x), var(--y)); opacity: .15; } }
+
+  @media (prefers-reduced-motion: reduce) { .ring, .dot { animation: none; } .ring { transform: translateZ(-780px); } }
+</style>
+</head>
+<body>
+<div class="fit"><div class="stage" id="stage">
+  <div id="dots"></div>
+  <div class="scene" aria-label="Carrusel de proyectos que gira en 3D"><div class="ring" id="ring"></div></div>
+</div></div>
+<script>
+// Fotos de stock de demo (picsum.photos). Cambia los títulos y los archivos por los tuyos.
+const ITEMS = ['Cumbre Norte', 'Ciudad Bahía', 'Costa Azul', 'Estudio Remoto', 'Bosque Vivo', 'Aurora Boreal',
+  'Noche de Fiesta', 'Ruta Escénica', 'Fotografía', 'Mirador', 'Textura Urbana', 'Valle Andino'];
+const N = 16, STEP = 360 / N, R = 780; // R = (ancho tarjeta + separación) / (2·tan(STEP/2))
+
+const ring = document.getElementById('ring');
+Array.from({ length: N }, (_, i) => ITEMS[i % ITEMS.length]).forEach((t, i) => { // 16 caras: las fotos se repiten
+  const c = document.createElement('div'); c.className = 'card';
+  c.style.backgroundImage = `url(fotos/${String(i % ITEMS.length + 1).padStart(2, '0')}.jpg)`;
+  c.style.transform = `rotateY(${i * STEP}deg) translateZ(${R}px)`;
+  c.innerHTML = `<span>${t}</span>`; ring.appendChild(c);
+});
+
+const dots = document.getElementById('dots');
+for (let i = 0; i < 26; i++) { // posiciones fijas (no aleatorias) para que la demo sea igual siempre
+  const d = document.createElement('i'); d.className = 'dot';
+  const a = i * 137.5;
+  d.style.cssText = `left:${(i * 53) % 1306}px;top:${(i * 97) % 490}px;--d:${4 + (i % 5)}s;--x:${Math.cos(a) * 30}px;--y:${Math.sin(a) * 30}px`;
+  dots.appendChild(d);
+}
+
+const stage = document.getElementById('stage');
+const fit = () => stage.style.transform = `scale(${Math.min(innerWidth / 1306, innerHeight / 490)})`;
+fit(); addEventListener('resize', fit);
+</script>
+</body>
+</html>

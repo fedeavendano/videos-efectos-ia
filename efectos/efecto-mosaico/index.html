@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Efecto mosaico</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #f4f3f1; }
+  body { display: grid; place-items: center; }
+  .mosaic {
+    width: min(1590px, 94vw); aspect-ratio: 1590 / 675;
+    border-radius: 16px; overflow: hidden; background: #ecebe9;
+    box-shadow: 0 -6px 24px rgba(0,0,0,.06), 0 10px 30px rgba(0,0,0,.05);
+    cursor: pointer;
+  }
+  .mosaic canvas { display: block; width: 100%; height: 100%; }
+</style>
+</head>
+<body>
+<div class="mosaic" id="mosaic" role="img" aria-label="Mosaico de fotos que forma un edificio de vidrio frente a la ciudad al atardecer">
+  <canvas id="cv"></canvas>
+</div>
+<script>
+// Pon aquí la URL de tu imagen (o usa ?img=URL). Vacío = paisaje nocturno dibujado por código.
+const IMAGE_SRC = new URLSearchParams(location.search).get('img') || 'edificio.jpg';
+const FOCUS_Y = 0.8; // 0 = conserva la parte de arriba, 1 = la de abajo (al recortar a formato panorámico)
+
+const COLS = 30, ROWS = 12, GAP = 3, RADIUS = 3;
+const TILE_DUR = 1.4;          // s que tarda cada cuadro en encajar
+const SPREAD = 2.7;            // s entre el primer y el último cuadro
+const OVERLAY_AT = 3.4, OVERLAY_DUR = 1.2, OVERLAY_ALPHA = 0.55;
+const SLICE_ALPHA = 0.68;      // cuánto tiñe la imagen final a cada miniatura
+
+const panel = document.getElementById('mosaic');
+const cv = document.getElementById('cv');
+const ctx = cv.getContext('2d');
+
+function rng(seed) { // mulberry32: el mismo mosaico en cada carga
+  return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+}
+const easeOut = p => 1 - Math.pow(1 - p, 3);
+const easeInOut = p => p < .5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+const clamp01 = v => Math.max(0, Math.min(1, v));
+
+// ---------- imagen final (la que forman los cuadros) ----------
+function drawNightScene(g, w, h) {
+  const r = rng(7), hz = h * 0.6;
+  let s = g.createLinearGradient(0, 0, 0, hz);
+  s.addColorStop(0, '#070b24'); s.addColorStop(.45, '#1d1f52'); s.addColorStop(.8, '#5a3f7e'); s.addColorStop(1, '#e48b6c');
+  g.fillStyle = s; g.fillRect(0, 0, w, hz);
+  for (let i = 0; i < 260; i++) { g.fillStyle = `rgba(255,255,240,${.3 + r() * .7})`; g.fillRect(r() * w, r() * hz * .75, r() * 2 + .6, r() * 2 + .6); }
+  const mx = w * .68, my = h * .27, mr = h * .085;
+  let glow = g.createRadialGradient(mx, my, mr * .8, mx, my, mr * 5);
+  glow.addColorStop(0, 'rgba(255,230,190,.55)'); glow.addColorStop(1, 'rgba(255,230,190,0)');
+  g.fillStyle = glow; g.fillRect(0, 0, w, hz);
+  g.fillStyle = '#fff3dc'; g.beginPath(); g.arc(mx, my, mr, 0, Math.PI * 2); g.fill();
+  [['#3d2f63', .42, .1], ['#241c45', .5, .07], ['#120e28', .57, .05]].forEach(([c, base, amp]) => {
+    g.fillStyle = c; g.beginPath(); g.moveTo(0, hz);
+    for (let x = 0, y = h * base; x <= w; x += w / 40) { y = Math.min(hz, Math.max(h * (base - amp), y + (r() - .5) * h * amp)); g.lineTo(x, y); }
+    g.lineTo(w, hz); g.fill();
+  });
+  s = g.createLinearGradient(0, hz, 0, h);
+  s.addColorStop(0, '#b0688a'); s.addColorStop(.35, '#2b2457'); s.addColorStop(1, '#05061a');
+  g.fillStyle = s; g.fillRect(0, hz, w, h - hz);
+  for (let y = hz + 3; y < h; y += 4) { // reflejo de la luna
+    const k = 1 - (y - hz) / (h - hz), half = mr * (1.4 + r() * 1.6) * k + 4;
+    g.fillStyle = `rgba(255,236,200,${.15 + k * .6})`; g.fillRect(mx - half + (r() - .5) * 10, y, half * 2, 2);
+  }
+  g.fillStyle = '#04040f'; // pinos en primer plano
+  [[.06, .55], [.1, .7], [.15, .48], [.2, .62], [.9, .5], [.95, .66]].forEach(([fx, fy]) => {
+    const x = w * fx, top = h * fy, tw = h * .09;
+    for (let k = 0; k < 4; k++) { const y0 = top + k * (h - top) * .2; g.beginPath(); g.moveTo(x, y0); g.lineTo(x - tw * (.5 + k * .25), y0 + (h - top) * .3); g.lineTo(x + tw * (.5 + k * .25), y0 + (h - top) * .3); g.fill(); }
+    g.fillRect(x - 3, top, 6, h - top);
+  });
+}
+
+// ---------- miniaturas (las "fotos" de cada cuadro) ----------
+function makeThumbs(n) {
+  const pal = [['#f1d9b5', '#b5703a'], ['#a9d3f0', '#2f5f8f'], ['#f6c7a0', '#c2523a'], ['#cfe6b8', '#4f7d3a'], ['#f0c6d6', '#94466a'],
+    ['#3a3f52', '#0f1118'], ['#fbf3e4', '#cbb998'], ['#b8c4f2', '#3d3a8f'], ['#f3dc8a', '#9c6a1c'], ['#d9e3e8', '#71818c'],
+    ['#9ee0d0', '#1f6f68'], ['#e7b7f0', '#6a3c8f'], ['#ffd1a8', '#e0643c'], ['#c2c9d6', '#2a3346']];
+  const r = rng(3), out = [];
+  for (let i = 0; i < n; i++) {
+    const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d');
+    const [a, b] = pal[i % pal.length], ink = 'rgba(25,20,15,.4)', lite = 'rgba(255,255,255,.75)';
+    const gr = g.createLinearGradient(0, 0, 0, 64); gr.addColorStop(0, a); gr.addColorStop(1, b); g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
+    g.fillStyle = ink; g.strokeStyle = ink; g.lineWidth = 4;
+    switch (i % 7) {
+      case 0: g.fillStyle = lite; g.beginPath(); g.arc(40, 22, 9, 0, 7); g.fill(); g.fillStyle = ink; g.beginPath(); g.moveTo(0, 64); g.lineTo(20, 34); g.lineTo(34, 48); g.lineTo(48, 30); g.lineTo(64, 64); g.fill(); break;
+      case 1: g.fillRect(24, 22, 16, 32); g.fillRect(28, 12, 8, 10); g.fillStyle = lite; g.fillRect(26, 34, 12, 8); break;
+      case 2: g.beginPath(); g.arc(32, 34, 14, Math.PI, 0); g.stroke(); g.fillRect(14, 32, 8, 14); g.fillRect(42, 32, 8, 14); break;
+      case 3: g.fillStyle = lite; g.beginPath(); g.moveTo(18, 54); g.lineTo(18, 28); g.arc(32, 28, 14, Math.PI, 0); g.lineTo(46, 54); g.fill(); break;
+      case 4: g.beginPath(); g.arc(32, 20, 7, 0, 7); g.fill(); g.fillRect(24, 28, 16, 24); g.fillRect(26, 52, 4, 8); g.fillRect(34, 52, 4, 8); break;
+      case 5: g.fillStyle = lite; g.fillRect(8, 8, 48, 48); g.fillStyle = ink; for (let k = 0; k < 4; k++) g.fillRect(14, 16 + k * 9, 20 + r() * 16, 4); break;
+      case 6: g.beginPath(); g.ellipse(32, 46, 22, 8, 0, 0, 7); g.fill(); g.fillStyle = lite; g.fillRect(10, 40, 44, 3); break;
+    }
+    out.push(c);
+  }
+  return out;
+}
+
+// ---------- layout + estado de cada cuadro ----------
+let W, H, dpr, scene, tiles, thumbs = makeThumbs(14), t0 = null, img = null;
+
+function layout() {
+  dpr = Math.min(2, window.devicePixelRatio || 1);
+  W = panel.clientWidth; H = panel.clientHeight;
+  cv.width = W * dpr; cv.height = H * dpr;
+  scene = document.createElement('canvas'); scene.width = W * dpr; scene.height = H * dpr;
+  const g = scene.getContext('2d');
+  if (img) { const k = Math.max(scene.width / img.width, scene.height / img.height); g.drawImage(img, (scene.width - img.width * k) / 2, (scene.height - img.height * k) * FOCUS_Y, img.width * k, img.height * k); }
+  else { g.scale(dpr, dpr); drawNightScene(g, W, H); }
+  const r = rng(11), pw = W / COLS, ph = H / ROWS;
+  tiles = [];
+  for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) tiles.push({
+    x: x * pw, y: y * ph, w: pw - GAP, h: ph - GAP,
+    delay: 0.1 + SPREAD * Math.pow(r(), 0.85),
+    dx: (r() - .5) * 80, dy: (r() - .5) * 80, rot: (r() - .5) * 0.5, thumb: thumbs[(r() * thumbs.length) | 0],
+  });
+  tiles.sort((a, b) => a.delay - b.delay); // los que llegan tarde quedan encima
+}
+
+function draw(t) {
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, W, H);
+  for (const T of tiles) {
+    const p = clamp01((t - T.delay) / TILE_DUR); if (p <= 0) continue;
+    const e = easeOut(p), op = clamp01(p * 1.2), s = 1 + (1 - e) * 0.15;
+    ctx.save();
+    ctx.translate(T.x + T.w / 2 + T.dx * (1 - e), T.y + T.h / 2 + T.dy * (1 - e));
+    ctx.rotate(T.rot * (1 - e)); ctx.scale(s, s);
+    ctx.beginPath(); ctx.roundRect(-T.w / 2, -T.h / 2, T.w, T.h, RADIUS); ctx.clip();
+    ctx.globalAlpha = op; ctx.drawImage(T.thumb, -T.w / 2, -T.h / 2, T.w, T.h);
+    ctx.globalAlpha = op * SLICE_ALPHA; ctx.drawImage(scene, T.x * dpr, T.y * dpr, T.w * dpr, T.h * dpr, -T.w / 2, -T.h / 2, T.w, T.h);
+    ctx.restore();
+  }
+  const o = clamp01((t - OVERLAY_AT) / OVERLAY_DUR);
+  if (o > 0) { ctx.globalAlpha = o * OVERLAY_ALPHA; ctx.drawImage(scene, 0, 0, W, H); ctx.globalAlpha = 1; }
+}
+
+const END = OVERLAY_AT + OVERLAY_DUR;
+function frame(now) {
+  if (t0 === null) t0 = now;
+  const t = (now - t0) / 1000;
+  draw(t);
+  if (t < END) requestAnimationFrame(frame);
+}
+function play() {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return draw(END);
+  t0 = null; requestAnimationFrame(frame);
+}
+
+function start() {
+  layout();
+  new IntersectionObserver((es, io) => { if (es[0].isIntersecting) { io.disconnect(); play(); } }, { threshold: 0.5 }).observe(panel);
+  panel.addEventListener('click', play);
+  addEventListener('resize', () => { layout(); draw(END); });
+}
+// Miniaturas de los cuadros: fotos de demo (picsum.photos). Si alguna no carga, se usa una dibujada por código.
+const THUMB_SRCS = Array.from({ length: 14 }, (_, i) => `miniaturas/${String(i + 1).padStart(2, '0')}.jpg`);
+const loadImg = src => new Promise(ok => { if (!src) return ok(null); const im = new Image(); im.onload = () => ok(im); im.onerror = () => ok(null); im.src = src; });
+Promise.all([loadImg(IMAGE_SRC), ...THUMB_SRCS.map(loadImg)]).then(([main, ...photos]) => {
+  img = main;
+  thumbs = photos.map((ph, i) => ph || thumbs[i % thumbs.length]);
+  start();
+});
+</script>
+</body>
+</html>

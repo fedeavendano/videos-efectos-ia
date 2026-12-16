@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Explorar prompts — promptium</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="../marca-promptium/logo.js"></script>
+<style>
+  :root{
+    --ink:#0c0a1b; --ink-2:#2a2840; --mute:#6b6880; --line:#0c0a1b14; --paper:#f5f4f7; --card:#fff;
+    --violet:#7925f6; --blue:#2a6bee; --cyan:#03d9f5;
+    --grad:linear-gradient(100deg,#7925f6,#2a6bee 55%,#03d9f5);
+    --display:'Sora',system-ui,sans-serif; --text:'Inter',system-ui,sans-serif; --mono:'JetBrains Mono',ui-monospace,monospace;
+    --pad:clamp(16px,3.2vw,40px); --r:18px; --ease:cubic-bezier(.2,.8,.2,1);
+  }
+  *{box-sizing:border-box;margin:0}
+  body{background:var(--paper);color:var(--ink);font:400 16px/1.55 var(--text);-webkit-font-smoothing:antialiased}
+  img{display:block;max-width:100%}
+  a{color:inherit;text-decoration:none}
+  button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+  :focus-visible{outline:2px solid var(--violet);outline-offset:3px;border-radius:8px}
+  .wrap{max-width:1440px;margin:0 auto;padding:0 var(--pad)}
+
+  /* NAV — sticky + blur */
+  .nav{position:sticky;top:0;z-index:20;background:#f5f4f7b8;backdrop-filter:blur(14px) saturate(1.4);-webkit-backdrop-filter:blur(14px) saturate(1.4);border-bottom:1px solid var(--line)}
+  .nav .wrap{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;height:72px}
+  .nav .logo img{height:36px;width:auto}
+  .links{display:flex;gap:36px;font-weight:500;font-size:15px}
+  .links a{position:relative;padding:6px 0;color:var(--ink-2)}
+  .links a::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--grad);transform:scaleX(0);transform-origin:left;transition:transform .35s var(--ease)}
+  .links a:hover::after,.links a[aria-current]::after{transform:scaleX(1)}
+  .links a[aria-current]{color:var(--ink)}
+  .right{display:flex;justify-content:flex-end;align-items:center;gap:10px}
+  .icon-btn{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;transition:background .2s}
+  .icon-btn:hover{background:#0c0a1b0d}
+  .icon-btn svg{width:20px;height:20px;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round}
+  .btn{display:inline-flex;align-items:center;gap:10px;height:46px;padding:0 20px;border-radius:12px;font-weight:600;font-size:15px;transition:transform .25s var(--ease),box-shadow .25s,background .2s}
+  .btn-dark{background:var(--ink);color:#fff}
+  .btn-dark:hover{transform:translateY(-2px);box-shadow:0 12px 24px -10px #5f18efaa}
+  .btn-line{box-shadow:inset 0 0 0 1.5px #0c0a1b26}
+  .btn-line:hover{box-shadow:inset 0 0 0 1.5px var(--ink);background:#fff}
+  .btn .arr{transition:transform .25s var(--ease)} .btn:hover .arr{transform:translateX(4px)}
+  .menu{display:none}
+
+  /* HERO */
+  .hero{display:grid;grid-template-columns:5fr 7fr;gap:clamp(24px,4vw,64px);padding:clamp(36px,6vw,72px) 0 56px;align-items:center}
+  h1{font:800 clamp(40px,5.3vw,80px)/.92 var(--display);letter-spacing:-.05em;text-transform:uppercase}
+  h1 em{font-style:normal;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;display:inline-block;padding-right:.05em}
+  .lead{margin:26px 0 30px;max-width:44ch;color:var(--ink-2);font-size:18px}
+  .ctas{display:flex;gap:12px;flex-wrap:wrap}
+  .proof{display:flex;align-items:center;gap:14px;margin-top:30px;font-size:14px;color:var(--mute)}
+  .proof b{color:var(--ink);font-weight:600}
+  .faces{display:flex} .faces img{width:34px;height:34px;border-radius:50%;object-fit:cover;border:2px solid var(--paper);margin-left:-10px} .faces img:first-child{margin:0}
+  .stage{position:relative;padding-bottom:56px}
+  .stage .photo{border-radius:28px;overflow:hidden;aspect-ratio:16/8.6;box-shadow:0 40px 80px -40px #0c0a1b80}
+  .stage .photo img{width:100%;height:100%;object-fit:cover;transform:scale(1.02);transition:transform 1.2s var(--ease)}
+  .stage:hover .photo img{transform:scale(1.06)}
+  .float{position:absolute;left:-40px;bottom:0;width:min(440px,72%);background:#ffffffeb;backdrop-filter:blur(10px);border-radius:20px;padding:20px 22px;box-shadow:0 24px 50px -20px #0c0a1b55,0 0 0 1px var(--line)}
+  .float .tag{font:500 11px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--violet)}
+  .float q{display:block;margin:10px 0 16px;font:500 16px/1.5 var(--mono);color:var(--ink-2);quotes:"“" "”"}
+  .row{display:flex;align-items:center;gap:14px;font-size:14px;color:var(--mute)}
+  .copy{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 14px;border-radius:10px;background:var(--ink);color:#fff;font-size:13px;font-weight:600;transition:background .2s,transform .2s var(--ease)}
+  .copy:hover{background:var(--violet)} .copy:active{transform:scale(.96)}
+  .copy svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2}
+  .like{display:inline-flex;gap:6px;align-items:center;transition:color .2s}
+  .like:hover{color:#e0336b} .like[aria-pressed=true]{color:#e0336b}
+  .like svg{width:16px;height:16px;fill:currentColor}
+
+  /* FILTROS */
+  .filters{display:flex;align-items:center;gap:20px;padding:8px 0 28px}
+  .chips{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x mandatory;flex:1;padding:4px 2px}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{flex:none;scroll-snap-align:start;height:42px;padding:0 18px;border-radius:999px;box-shadow:inset 0 0 0 1.5px #0c0a1b1f;font-weight:500;font-size:15px;transition:box-shadow .2s,background .2s,color .2s}
+  .chip:hover{box-shadow:inset 0 0 0 1.5px var(--ink)}
+  .chip[aria-pressed=true]{background:var(--ink);color:#fff;box-shadow:none}
+  .sort{position:relative;font-weight:500;font-size:15px;display:flex;align-items:center;gap:8px;color:var(--ink-2)}
+  .sort select{appearance:none;background:transparent;border:0;font:inherit;color:var(--ink);font-weight:600;padding-right:18px;cursor:pointer}
+  .sort::after{content:"";position:absolute;right:2px;top:50%;width:7px;height:7px;border-right:2px solid;border-bottom:2px solid;transform:translateY(-70%) rotate(45deg);pointer-events:none}
+
+  /* GRID — 4 columnas; la 2ª tarjeta es alta y la banda CTA ocupa columnas 3–4 */
+  .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:28px 24px;align-items:start;padding-bottom:96px}
+  .card{display:flex;flex-direction:column;gap:12px;transition:transform .35s var(--ease)}
+  .card .media{position:relative;border-radius:var(--r);overflow:hidden;aspect-ratio:4/3;background:#e7e5ee;transition:box-shadow .35s var(--ease)}
+  .card.tall{grid-row:span 2} .card.tall .media{aspect-ratio:3/4.2}
+  .card .media img{width:100%;height:100%;object-fit:cover;transition:transform .8s var(--ease)}
+  .card .media .copy{position:absolute;right:12px;bottom:12px;opacity:0;transform:translateY(8px);transition:opacity .25s,transform .3s var(--ease),background .2s}
+  .card:hover{transform:translateY(-6px)}
+  .card:hover .media{box-shadow:0 26px 50px -24px #0c0a1b99}
+  .card:hover .media img{transform:scale(1.05)}
+  .card:hover .media .copy,.card:focus-within .media .copy{opacity:1;transform:none}
+  .card h3{font:700 19px/1.2 var(--display);letter-spacing:-.02em}
+  .card p{font:400 13.5px/1.55 var(--mono);color:var(--mute);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .meta{display:flex;align-items:center;justify-content:space-between;font-size:14px;color:var(--mute)}
+  .who{display:flex;align-items:center;gap:8px;color:var(--ink-2);font-weight:500}
+  .who i{width:24px;height:24px;border-radius:50%;background:var(--grad);display:inline-block}
+  .join{grid-column:3 / 5;background:var(--ink);color:#fff;border-radius:24px;padding:28px 30px;display:flex;align-items:center;justify-content:space-between;gap:24px;position:relative;overflow:hidden}
+  .join::before{content:"";position:absolute;inset:-40% -10% auto auto;width:360px;height:360px;background:radial-gradient(closest-side,#5f18ef88,transparent);pointer-events:none}
+  .join h2{font:700 clamp(22px,2.2vw,30px)/1.1 var(--display);letter-spacing:-.03em;position:relative}
+  .join h2 span{display:block;font:400 14px/1.4 var(--text);color:#bdb8d6;letter-spacing:0;margin-top:6px}
+  .join form{display:flex;background:#fff;border-radius:14px;padding:5px;position:relative;flex:none;width:min(340px,100%)}
+  .join input{flex:1;border:0;background:transparent;font:inherit;font-size:15px;padding:0 12px;min-width:0;color:var(--ink)}
+  .join input:focus{outline:none} .join form:focus-within{box-shadow:0 0 0 3px #7925f680}
+  .join button{background:var(--grad);color:#fff;border-radius:10px;height:42px;padding:0 16px;font-weight:600;transition:filter .2s}
+  .join button:hover{filter:brightness(1.12)}
+
+  .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,16px);opacity:0;background:var(--ink);color:#fff;font:500 13px var(--mono);padding:10px 16px;border-radius:999px;transition:.3s var(--ease);pointer-events:none;z-index:50}
+  .toast.on{opacity:1;transform:translate(-50%,0)}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+  /* tablet */
+  @media (max-width:1080px){
+    .hero{grid-template-columns:1fr}
+    .float{left:20px}
+    .grid{grid-template-columns:repeat(2,1fr)}
+    .join{grid-column:1 / -1}
+  }
+  /* móvil */
+  @media (max-width:680px){
+    .nav .wrap{grid-template-columns:1fr auto;height:64px}
+    .links{display:none} .right .btn{display:none} .menu{display:grid}
+    .lead{font-size:16px}
+    .stage{padding-bottom:0}
+    .stage .photo{aspect-ratio:4/3}
+    .float{position:relative;left:auto;width:auto;margin:-56px 12px 0}   /* en móvil la tarjeta se monta bajo la foto */
+    .filters{flex-direction:column;align-items:stretch;gap:10px}
+    .chips{margin:0 calc(-1 * var(--pad));padding:4px var(--pad)}
+    .grid{grid-template-columns:1fr;gap:28px}
+    .card.tall{grid-row:auto} .card.tall .media{aspect-ratio:4/5}
+    .card .media .copy{opacity:1;transform:none}
+    .join{flex-direction:column;align-items:stretch}
+    .join form{width:100%}
+  }
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="nav">
+  <div class="wrap">
+    <a href="#" class="logo" aria-label="promptium, inicio"><img data-logo='{"text":"#0c0a1b"}' alt="promptium.online"></a>
+    <nav class="links" aria-label="Principal"><a href="#" aria-current="page">Explorar</a><a href="#">Colecciones</a><a href="#">Precios</a></nav>
+    <div class="right">
+      <button class="icon-btn" aria-label="Buscar"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
+      <a href="#" class="btn btn-dark">Empieza gratis</a>
+      <button class="icon-btn menu" aria-label="Abrir menú"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <div>
+      <h1>Prompts que<br><em>se ven.</em></h1>
+      <p class="lead">Más de 8.000 prompts de imagen probados, con el resultado al lado. Encuentra el estilo, cópialo en un clic y ajústalo a tu idea.</p>
+      <div class="ctas">
+        <button class="btn btn-dark" data-copy="desierto al atardecer, luz dorada rasante, dunas suaves, 35mm, grano de película, horizonte bajo">Copiar prompt del día</button>
+        <a href="#galeria" class="btn btn-line">Explorar <span class="arr">→</span></a>
+      </div>
+      <div class="proof">
+        <div class="faces"><img src="img/retrato.jpg" alt=""><img src="img/niebla.jpg" alt=""><img src="img/bosque.jpg" alt=""></div>
+        <span><b>12.400 creadores</b> · ★ 4.9 de valoración</span>
+      </div>
+    </div>
+    <figure class="stage">
+      <div class="photo"><img src="img/desierto.jpg" alt="Horizonte de desierto al atardecer con luz dorada"></div>
+      <figcaption class="float">
+        <span class="tag">Prompt del día</span>
+        <q>desierto al atardecer, luz dorada, 35mm, grano de película…</q>
+        <div class="row">
+          <button class="copy" data-copy="desierto al atardecer, luz dorada rasante, dunas suaves, 35mm, grano de película, horizonte bajo"><svg viewBox="0 0 16 16"><rect x="5" y="5" width="9" height="9" rx="2"/><path d="M11 5V3.5A1.5 1.5 0 0 0 9.5 2h-6A1.5 1.5 0 0 0 2 3.5v6A1.5 1.5 0 0 0 3.5 11H5"/></svg>Copiar</button>
+          <button class="like" aria-pressed="false"><svg viewBox="0 0 16 16"><path d="M8 14S1.5 10 1.5 5.6A3.3 3.3 0 0 1 8 4a3.3 3.3 0 0 1 6.5 1.6C14.5 10 8 14 8 14z"/></svg><span>2.3k</span></button>
+        </div>
+      </figcaption>
+    </figure>
+  </section>
+
+  <section id="galeria" aria-label="Galería de prompts">
+    <div class="filters">
+      <div class="chips" role="group" aria-label="Filtrar por categoría">
+        <button class="chip" aria-pressed="true" data-f="*">Todos</button>
+        <button class="chip" aria-pressed="false" data-f="paisaje">Paisaje</button>
+        <button class="chip" aria-pressed="false" data-f="retrato">Retrato</button>
+        <button class="chip" aria-pressed="false" data-f="ciudad">Ciudad</button>
+        <button class="chip" aria-pressed="false" data-f="naturaleza">Naturaleza</button>
+        <button class="chip" aria-pressed="false" data-f="mar">Mar</button>
+      </div>
+      <label class="sort">Ordenar: <select aria-label="Ordenar"><option>Populares</option><option>Recientes</option><option>Más copiados</option></select></label>
+    </div>
+
+    <div class="grid" id="grid"></div>
+  </section>
+</main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+document.querySelectorAll('[data-logo]').forEach(i => i.src = PROMPTIUM.url(JSON.parse(i.dataset.logo)));
+
+const prompts = [
+  { img: 'bosque', t: 'Bosque en otoño', c: 'naturaleza', a: '@lu.frames', l: 980, p: 'vista aérea cenital de bosque mixto en otoño, copas naranjas y verdes, luz difusa, dron, alto detalle' },
+  { img: 'retrato', t: 'Retrato a contraluz', c: 'retrato', a: '@mar.ia', l: 1840, tall: 1, p: 'retrato de perfil a contraluz, sol entre nubes, destello suave, tonos pastel, 85mm f/1.4' },
+  { img: 'puente', t: 'Puente al amanecer', c: 'ciudad', a: '@nyc.lens', l: 760, p: 'puente colgante entre edificios de ladrillo, cielo azul con nubes, perspectiva de calle, 24mm' },
+  { img: 'cueva', t: 'Cueva y mar turquesa', c: 'mar', a: '@costa.raw', l: 1210, p: 'vista desde una cueva hacia el mar turquesa, acantilados, mediodía, colores saturados' },
+  { img: 'niebla', t: 'Caminantes en la niebla', c: 'paisaje', a: '@bruma', l: 640, p: 'dos figuras caminando en pradera con niebla azul, atmósfera melancólica, teleobjetivo' },
+  { join: 1 },
+  { img: 'carretera', t: 'Carretera entre montañas', c: 'paisaje', a: '@ruta.mx', l: 890, p: 'carretera recta entre montañas verdes, nubes bajas, simetría central, hora azul' },
+  { img: 'pinos', t: 'Pinos y nieve', c: 'naturaleza', a: '@norte', l: 702, p: 'pinos oscuros en primer plano, montañas nevadas detrás, niebla, paleta fría desaturada' },
+  { img: 'barril', t: 'Barril oxidado', c: 'naturaleza', a: '@textura', l: 415, p: 'barril metálico rojo oxidado entre hierba alta, luz de tarde, macro de texturas, 50mm' },
+  { img: 'bebe', t: 'Luz suave de mañana', c: 'retrato', a: '@casa.luz', l: 1330, p: 'manos sosteniendo a un bebé junto a la ventana, luz natural suave, tonos crema, poca profundidad de campo' },
+];
+const grid = document.getElementById('grid');
+const copyIcon = '<svg viewBox="0 0 16 16"><rect x="5" y="5" width="9" height="9" rx="2"/><path d="M11 5V3.5A1.5 1.5 0 0 0 9.5 2h-6A1.5 1.5 0 0 0 2 3.5v6A1.5 1.5 0 0 0 3.5 11H5"/></svg>';
+const heart = '<svg viewBox="0 0 16 16"><path d="M8 14S1.5 10 1.5 5.6A3.3 3.3 0 0 1 8 4a3.3 3.3 0 0 1 6.5 1.6C14.5 10 8 14 8 14z"/></svg>';
+const k = n => n >= 1000 ? (n / 1000).toFixed(1).replace('.0', '') + 'k' : n;
+grid.innerHTML = prompts.map(p => p.join ? `
+  <aside class="join"><h2>Únete a 12.400 creadores<span>Un prompt probado cada mañana en tu correo.</span></h2>
+    <form><label class="sr" for="mail">Tu correo</label><input id="mail" type="email" placeholder="tu@correo.com" required><button>Suscribirme →</button></form></aside>` : `
+  <article class="card${p.tall ? ' tall' : ''}" data-c="${p.c}">
+    <div class="media"><img src="img/${p.img}.jpg" alt="${p.t}" loading="lazy"><button class="copy" data-copy="${p.p}">${copyIcon}Copiar</button></div>
+    <h3>${p.t}</h3><p>${p.p}</p>
+    <div class="meta"><span class="who"><i></i>${p.a}</span><button class="like" aria-pressed="false" aria-label="Me gusta">${heart}<span>${k(p.l)}</span></button></div>
+  </article>`).join('');
+
+const toast = document.getElementById('toast');
+const say = s => { toast.textContent = s; toast.classList.add('on'); clearTimeout(say.t); say.t = setTimeout(() => toast.classList.remove('on'), 1600); };
+document.addEventListener('click', e => {
+  const c = e.target.closest('[data-copy]');
+  if (c) { navigator.clipboard?.writeText(c.dataset.copy); say('Prompt copiado ✓'); }
+  const l = e.target.closest('.like');
+  if (l) { const on = l.getAttribute('aria-pressed') !== 'true'; l.setAttribute('aria-pressed', on); }
+  const f = e.target.closest('.chip');
+  if (f) {
+    document.querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', x === f));
+    document.querySelectorAll('.card').forEach(card => card.hidden = f.dataset.f !== '*' && card.dataset.c !== f.dataset.f);
+  }
+});
+document.querySelector('.join form').addEventListener('submit', e => { e.preventDefault(); say('¡Listo! Revisa tu correo'); e.target.reset(); });
+window.READY = true;
+</script>
+</body>
+</html>

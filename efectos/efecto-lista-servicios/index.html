@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lista de servicios con imagen flotante</title>
+<style>
+  :root { --bg: #f3efe7; --ink: #14141a; --muted: #6c6a72; --accent: #2f5bff; --line: rgba(20, 20, 26, .12); }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); color: var(--ink);
+    font: 15px/1.5 "Inter", "Segoe UI", system-ui, sans-serif; }
+  .fit { position: fixed; inset: 0; display: grid; place-items: center; }
+  .stage { position: relative; width: 1848px; height: 756px; flex: none; overflow: hidden; padding: 40px 56px 0; background: var(--bg); }
+  header { display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 26px; }
+  header h1 { margin: 0; font-size: 64px; line-height: 1; letter-spacing: -.04em; font-weight: 800; }
+  header p { margin: 0; max-width: 470px; color: var(--muted); font-size: 17px; }
+
+  .row { position: relative; display: grid; grid-template-columns: 100px 1fr 260px 40px; align-items: center; height: 112px;
+    border-top: 1px solid var(--line); cursor: pointer; }
+  .row:last-child { border-bottom: 1px solid var(--line); }
+  .num { color: var(--muted); font-size: 15px; font-variant-numeric: tabular-nums; }
+  .title { display: flex; align-items: baseline; gap: 28px; transition: transform .45s cubic-bezier(.2, .8, .2, 1); }
+  .title h2 { margin: 0; font-size: 62px; line-height: 1; letter-spacing: -.045em; font-weight: 800; transition: color .3s; }
+  .title p { margin: 0; color: var(--muted); max-width: 520px; opacity: .85; }
+  .tags { justify-self: end; color: var(--muted); font-size: 15px; transition: transform .45s cubic-bezier(.2, .8, .2, 1), color .3s; }
+  .arrow { justify-self: end; color: var(--accent); font-size: 26px; opacity: 0; transform: translate(-8px, 8px); transition: opacity .3s, transform .45s cubic-bezier(.2, .8, .2, 1); }
+  .row.on .title { transform: translateX(22px); }
+  .row.on h2 { color: var(--accent); }
+  .row.on .tags { color: var(--ink); transform: translateX(-12px); }
+  .row.on .arrow { opacity: 1; transform: none; }
+
+  /* imagen que sigue al cursor */
+  .float { position: absolute; left: 0; top: 0; width: 380px; height: 280px; margin: -140px 0 0 -190px; pointer-events: none; z-index: 5;
+    border-radius: 18px; overflow: hidden; box-shadow: 0 30px 60px rgba(20, 20, 40, .25); opacity: 0; transform: scale(.6);
+    transition: opacity .3s, scale .3s; will-change: transform; }
+  .float.show { opacity: 1; }
+  .float div { position: absolute; inset: 0; background: center / cover; opacity: 0; transform: scale(1.12); transition: opacity .35s, transform .6s cubic-bezier(.2, .8, .2, 1); }
+  .float div.on { opacity: 1; transform: none; }
+  .cursor { position: absolute; left: 0; top: 0; z-index: 6; width: 22px; height: 22px; pointer-events: none; transition: opacity .3s; }
+  .cursor.off { opacity: 0; }
+
+  @media (prefers-reduced-motion: reduce) { .title, .tags, .arrow, .float div { transition: none; } }
+</style>
+</head>
+<body>
+<div class="fit"><div class="stage" id="stage">
+  <header><h1>Elige tu servicio.</h1><p>Cada servicio resuelve un problema concreto de tu negocio. Úsalos por separado o combinados.</p></header>
+  <div id="list"></div>
+  <div class="float" id="float"></div>
+  <svg class="cursor" id="cursor" viewBox="0 0 22 22" aria-hidden="true"><path d="M3 2l15 8-6.5 1.6L9 18z" fill="#14141a" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/></svg>
+</div></div>
+<script>
+// Fotos de stock de demo (picsum.photos) en fotos/01.jpg … 05.jpg. Cambia textos y fotos por los tuyos.
+const ROWS = [
+  ['Fotografía', 'Imágenes que cuentan tu historia: producto, retrato y campañas.', 'Producto · Retrato'],
+  ['Branding', 'Identidad completa para que te reconozcan a primera vista.', 'Logo · Identidad'],
+  ['Diseño web', 'Sitios rápidos y claros que convierten visitas en clientes.', 'Landing · Tienda'],
+  ['Video', 'Piezas cortas para redes y anuncios con ritmo y mensaje.', 'Reels · Anuncios'],
+  ['Contenido', 'Calendario, guiones y publicaciones que mantienen tu marca viva.', 'Redes · Estrategia'],
+];
+const stage = document.getElementById('stage'), list = document.getElementById('list');
+const float = document.getElementById('float'), cursor = document.getElementById('cursor');
+list.innerHTML = ROWS.map(([t, d, g], i) => `<div class="row" data-i="${i}"><span class="num">0${i + 1}</span>
+  <div class="title"><h2>${t}</h2><p>${d}</p></div><span class="tags">${g}</span><span class="arrow">↗</span></div>`).join('');
+float.innerHTML = ROWS.map((_, i) => `<div style="background-image:url(fotos/0${i + 1}.jpg)"></div>`).join('');
+const rows = [...list.children], pics = [...float.children];
+
+let target = { x: 900, y: 300 }, pos = { ...target }, active = -1, demo = true;
+function hit(x, y) { // qué fila queda bajo el punto (coordenadas del escenario)
+  const s = stage.getBoundingClientRect(), k = s.width / 1848;
+  const r = rows.findIndex(el => { const b = el.getBoundingClientRect(); return y * k + s.top >= b.top && y * k + s.top < b.bottom; });
+  if (r !== active) { active = r; rows.forEach((el, i) => el.classList.toggle('on', i === r)); pics.forEach((p, i) => p.classList.toggle('on', i === r)); float.classList.toggle('show', r >= 0); }
+}
+stage.addEventListener('pointermove', e => { // el usuario manda: se apaga la demo
+  const s = stage.getBoundingClientRect(), k = s.width / 1848;
+  demo = false; cursor.classList.add('off'); target = { x: (e.clientX - s.left) / k, y: (e.clientY - s.top) / k };
+});
+stage.addEventListener('pointerleave', () => { target.y = -999; });
+
+// recorrido de la demo: baja por las filas y vuelve a subir, con un vaivén lateral
+const PATH = [[980, 740], [980, 186], [1050, 298], [940, 410], [1120, 522], [1010, 634], [1060, 522], [950, 410], [1100, 298], [990, 186], [980, 100]];
+const SEG = 1.2; // segundos por tramo
+const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+let t0 = null, prevX = pos.x;
+function tick(now) {
+  if (t0 === null) t0 = now;
+  if (demo) {
+    const t = ((now - t0) / 1000 / SEG) % (PATH.length - 1), i = Math.floor(t), f = ease(t - i);
+    target = { x: PATH[i][0] + (PATH[i + 1][0] - PATH[i][0]) * f, y: PATH[i][1] + (PATH[i + 1][1] - PATH[i][1]) * f };
+    cursor.style.transform = `translate(${target.x}px, ${target.y}px)`;
+  }
+  pos.x += (target.x - pos.x) * .14; pos.y += (target.y - pos.y) * .14; // la imagen llega con retraso
+  const tilt = Math.max(-10, Math.min(10, (pos.x - prevX) * .9)); prevX = pos.x; // se inclina según la velocidad
+  float.style.transform = `translate(${pos.x + 40}px, ${pos.y}px) rotate(${tilt}deg)`;
+  float.style.scale = active >= 0 ? 1 : .6;
+  hit(target.x, target.y);
+  requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+
+const fit = () => stage.style.transform = `scale(${Math.min(innerWidth / 1848, innerHeight / 756)})`;
+fit(); addEventListener('resize', fit);
+</script>
+</body>
+</html>

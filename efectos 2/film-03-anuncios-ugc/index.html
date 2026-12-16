@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clipora — promo de generador de anuncios UGC</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html,body { width:100%; height:100%; background:#000; overflow:hidden; }
+  .stage { position:absolute; left:50%; top:50%; width:1920px; height:1080px; overflow:hidden; background:#0c0c0e;
+           font-family:"Inter Tight",system-ui,sans-serif; color:#fff; letter-spacing:-.01em; }
+  .layer { position:absolute; inset:0; }
+  img { display:block; }
+  .cover { width:100%; height:100%; object-fit:cover; }
+  :root { --pink:#ff3d7f; }
+
+  /* luz inicial */
+  #light { background:radial-gradient(ellipse at 70% 20%, #fde3e3, rgba(253,227,227,0) 55%), radial-gradient(ellipse at 20% 90%, #fbe9dc, rgba(0,0,0,0) 60%), #f7f3ef; color:#151515; }
+  #kin { position:absolute; left:0; right:0; top:470px; display:flex; justify-content:center; gap:30px; font-size:130px; font-weight:700; letter-spacing:-.045em; }
+  #slot { position:relative; height:150px; overflow:hidden; width:520px; }
+  #slot div { position:absolute; left:0; top:0; }
+  #slot span { display:block; height:150px; line-height:140px; color:var(--pink); }
+
+  #app { position:absolute; left:410px; top:200px; width:1100px; height:660px; background:#fff; border-radius:24px; box-shadow:0 50px 120px rgba(90,40,40,.18); overflow:hidden; color:#151515; }
+  .abar { height:52px; display:flex; align-items:center; gap:9px; padding:0 22px; border-bottom:1px solid #f0ece8; font-size:16px; font-weight:700; }
+  .abar i { width:12px; height:12px; border-radius:50%; background:#e7e2de; }
+  .logoS { margin-left:16px; display:flex; align-items:center; gap:8px; }
+  .side { position:absolute; left:0; top:52px; bottom:0; width:230px; padding:28px 18px; border-right:1px solid #f0ece8; font-size:17px; color:#8a8580; }
+  .side div { padding:10px 14px; border-radius:10px; }
+  .side div.on { background:#fdecef; color:#151515; font-weight:600; }
+  .main { position:absolute; left:300px; top:150px; }
+  .main small { font-size:14px; letter-spacing:.14em; color:#a29c96; text-transform:uppercase; }
+  .main h2 { font-size:52px; font-weight:700; letter-spacing:-.03em; margin-top:8px; }
+  #inp { margin-top:34px; width:620px; height:72px; border-radius:16px; border:2px solid #e9e4df; display:flex; align-items:center; padding:0 22px; font-size:24px; }
+  #gen { margin-top:22px; display:inline-flex; align-items:center; gap:10px; height:60px; padding:0 30px; border-radius:30px; background:#151515; color:#fff; font-size:20px; font-weight:600; }
+  .caret { display:inline-block; width:2px; height:28px; background:#151515; margin-left:2px; }
+
+  #lens { position:absolute; border-radius:50%; overflow:hidden; box-shadow:0 0 0 10px rgba(255,255,255,.35), 0 40px 100px rgba(0,0,0,.35); background:#0c0c0e; }
+  #lensGrid { position:absolute; left:50%; top:50%; width:1400px; display:grid; grid-template-columns:repeat(7,1fr); gap:16px; transform:translate(-50%,-50%); }
+  #lensGrid img { width:100%; aspect-ratio:9/16; object-fit:cover; border-radius:14px; }
+
+  /* muro 3D */
+  #s3 { perspective:1600px; }
+  #wall { position:absolute; left:50%; top:50%; width:1800px; display:grid; grid-template-columns:repeat(8,1fr); gap:22px; transform-style:preserve-3d; margin-left:-900px; }
+  .card { position:relative; aspect-ratio:9/16; border-radius:18px; overflow:hidden; background:#222; }
+  .card.win { box-shadow:0 0 0 4px var(--pink), 0 0 60px rgba(255,61,127,.5); }
+  .badge { position:absolute; left:50%; top:12px; transform:translateX(-50%); white-space:nowrap; padding:6px 12px; border-radius:10px; background:#fff; color:#111; font-size:14px; font-weight:700; }
+
+  /* hooks */
+  #hl { position:absolute; left:300px; top:330px; font-size:17px; letter-spacing:.2em; color:#8b8b93; font-weight:600; }
+  .hook { position:absolute; left:300px; width:1320px; display:flex; align-items:center; gap:30px; font-size:50px; font-weight:600; letter-spacing:-.025em; }
+  .hook .ix { font-size:18px; color:var(--pink); font-weight:700; width:30px; }
+  .hook .sc { margin-left:auto; font-size:46px; font-weight:700; font-variant-numeric:tabular-nums; }
+  .hook .sc small { font-size:15px; color:#8b8b93; letter-spacing:.14em; font-weight:600; margin-left:10px; }
+  .hook .bar { position:absolute; left:60px; right:0; bottom:-22px; height:2px; background:rgba(255,255,255,.08); }
+  .hook .bar i { display:block; height:100%; background:linear-gradient(90deg,var(--pink),#ffb36b); }
+
+  /* carrusel */
+  #genTxt { position:absolute; left:0; right:0; top:180px; text-align:center; font-size:26px; font-weight:600; color:#c9c9d1; }
+  #genTxt b { color:#fff; font-variant-numeric:tabular-nums; }
+  #ring { position:absolute; left:50%; top:560px; width:0; height:0; transform-style:preserve-3d; }
+  #s4 { perspective:2000px; }
+  .rc { position:absolute; width:250px; height:444px; margin:-222px 0 0 -125px; border-radius:20px; overflow:hidden; backface-visibility:hidden; }
+  .rc .ok { position:absolute; right:12px; top:12px; width:22px; height:22px; border-radius:50%; background:#2ee27a; box-shadow:0 0 0 4px rgba(46,226,122,.25); }
+  #floor { position:absolute; left:0; right:0; top:780px; height:300px; background:radial-gradient(ellipse at 50% 0, rgba(255,61,127,.18), rgba(0,0,0,0) 60%); }
+
+  /* campaña */
+  .phone { position:absolute; width:380px; height:780px; border-radius:60px; background:#1a1a1d; padding:12px; box-shadow:0 60px 120px rgba(0,0,0,.6), inset 0 0 0 2px #333; }
+  .scr { position:relative; width:100%; height:100%; border-radius:48px; overflow:hidden; }
+  .island { position:absolute; left:50%; top:14px; width:110px; height:32px; margin-left:-55px; border-radius:18px; background:#000; z-index:3; }
+  .cap { position:absolute; left:24px; right:24px; top:120px; text-align:center; font-size:24px; font-weight:700; text-shadow:0 2px 12px rgba(0,0,0,.6); }
+  .shop { position:absolute; left:20px; right:20px; bottom:40px; height:58px; border-radius:16px; background:#fff; color:#111; display:flex; align-items:center; justify-content:center; font-size:19px; font-weight:700; }
+  .acts { position:absolute; right:16px; bottom:140px; display:flex; flex-direction:column; gap:22px; }
+  .acts i { width:44px; height:44px; border-radius:50%; background:rgba(255,255,255,.25); backdrop-filter:blur(6px); }
+  #panel { position:absolute; left:1000px; top:330px; width:560px; padding:36px 38px; border-radius:26px; background:#17171a; box-shadow:inset 0 0 0 1px #2a2a2f, 0 40px 90px rgba(0,0,0,.5); }
+  #panel h3 { font-size:30px; font-weight:700; margin-bottom:24px; }
+  .row { display:flex; align-items:center; justify-content:space-between; padding:16px 0; border-bottom:1px solid #26262b; font-size:21px; color:#c9c9d1; }
+  .tg { width:58px; height:34px; border-radius:17px; background:#34343a; position:relative; }
+  .tg i { position:absolute; top:4px; left:4px; width:26px; height:26px; border-radius:50%; background:#fff; }
+  .sl { width:200px; height:6px; border-radius:3px; background:#34343a; position:relative; }
+  .sl i { position:absolute; left:0; top:0; bottom:0; border-radius:3px; background:var(--pink); }
+  .sl b { position:absolute; top:-8px; width:22px; height:22px; margin-left:-11px; border-radius:50%; background:#fff; }
+  #launch { margin-top:28px; height:70px; border-radius:16px; background:#fff; color:#111; display:flex; align-items:center; justify-content:center; font-size:22px; font-weight:700; }
+
+  /* números */
+  .num { position:absolute; left:0; right:0; top:390px; text-align:center; }
+  .num b { display:block; font-size:230px; font-weight:800; letter-spacing:-.06em; line-height:1; font-variant-numeric:tabular-nums; }
+  .num span { display:block; margin-top:14px; font-size:30px; color:#9a9aa3; font-weight:500; }
+  #n3 b { background:linear-gradient(90deg,var(--pink),#ffb36b); -webkit-background-clip:text; background-clip:text; color:transparent; }
+
+  #logo { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+  #lrow { display:flex; align-items:center; gap:30px; }
+  #licon { width:150px; height:150px; border-radius:40px; background:linear-gradient(145deg,#ff6a9a,#ff2a63 60%,#d81b52); display:flex; align-items:center; justify-content:center; box-shadow:0 30px 70px rgba(255,61,127,.35); }
+  #lword { font-size:150px; font-weight:800; letter-spacing:-.055em; }
+  #ltag { margin-top:20px; font-size:28px; color:#9a9aa3; }
+
+  #cursor { position:absolute; left:0; top:0; width:34px; height:34px; z-index:50; }
+</style>
+</head>
+<body>
+<div class="stage" id="stage">
+  <div class="layer" id="s3"><div id="wall"></div></div>
+  <div class="layer" id="sH"><div id="hl">3 HOOKS QUE YA FUNCIONAN EN TU NICHO</div></div>
+  <div class="layer" id="s4"><div id="floor"></div><div id="genTxt">generando <b id="gc">0</b> / 24 anuncios ugc</div><div id="ring"></div></div>
+  <div class="layer" id="s5">
+    <div class="phone" id="ph" style="left:420px;top:150px"><div class="scr"><div class="island"></div><img class="cover" src="fotos/p07.jpg" alt="">
+      <div class="cap">pov: cambiaste tu café de las 3pm por esto ☕️→🧊</div><div class="acts"><i></i><i></i><i></i></div><div class="shop">Comprar ahora</div></div></div>
+    <div id="panel"><h3>lanzar campaña</h3>
+      <div class="row">anuncios en Reels<span class="tg" id="t0"><i></i></span></div>
+      <div class="row">anuncios en Shorts<span class="tg" id="t1"><i></i></span></div>
+      <div class="row">anuncios en Stories<span class="tg" id="t2"><i></i></span></div>
+      <div class="row">presupuesto diario<span style="display:flex;align-items:center;gap:16px"><span class="sl"><i id="sli"></i><b id="slb"></b></span><span id="bud" style="color:#fff;font-weight:700;width:60px">$10</span></span></div>
+      <div id="launch">lanzar 24 anuncios</div></div>
+  </div>
+  <div class="layer" id="sN">
+    <div class="num" id="n1"><b id="roi">1.0x</b><span>retorno sobre la inversión</span></div>
+    <div class="num" id="n2"><b>24</b><span>anuncios activos, cero grabaciones</span></div>
+    <div class="num" id="n3"><b>lanzado.</b></div>
+  </div>
+  <div class="layer" id="logo"><div id="lrow"><div id="licon"><svg width="76" height="76" viewBox="0 0 24 24"><path d="M17 6.5A7.5 7.5 0 1 0 17 17.5" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M10 9l5 3-5 3z" fill="#fff"/></svg></div><div id="lword">clipora</div></div>
+    <div id="ltag">anuncios que se hacen solos</div></div>
+
+  <div class="layer" id="light">
+    <div id="kin"><span>tu próximo</span><div id="slot"><div id="slotIn"><span>anuncio</span><span>hit</span><span>viral</span><span>anuncio.</span></div></div></div>
+    <div id="app"><div class="abar"><i></i><i></i><i></i><span class="logoS"><svg width="20" height="20" viewBox="0 0 24 24"><rect width="24" height="24" rx="7" fill="#ff3d7f"/><path d="M10 8l6 4-6 4z" fill="#fff"/></svg>clipora</span></div>
+      <div class="side"><div class="on">crear</div><div>competencia</div><div>hooks</div><div>anuncios ugc</div><div>resultados</div></div>
+      <div class="main"><small>nuevo proyecto</small><h2>pega el link de tu producto</h2><div id="inp"><span id="url"></span><span class="caret" id="caret"></span></div>
+        <div id="gen">generar anuncios <span>→</span></div></div></div>
+    <div id="lens"><div id="lensGrid"></div></div>
+  </div>
+  <svg id="cursor" viewBox="0 0 24 24"><path d="M4 2l16 9.5-7 1.6-3.8 6.4z" fill="#111" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/></svg>
+</div>
+
+<script>
+const DUR = 30;
+const C = x => x < 0 ? 0 : x > 1 ? 1 : x, P = (t, a, b) => C((t - a) / (b - a)), L = (a, b, k) => a + (b - a) * k;
+const E = { o3: x => 1 - Math.pow(1 - x, 3), o5: x => 1 - Math.pow(1 - x, 5), io3: x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2,
+  io5: x => x < .5 ? 16 * x ** 5 : 1 - Math.pow(-2 * x + 2, 5) / 2, back: x => { const c = 1.7; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); } };
+const W = (t, a, b, f = .4) => Math.min(P(t, a, a + f), 1 - P(t, b - f, b));
+const $ = id => document.getElementById(id), S = (el, o) => Object.assign(el.style, o);
+const show = (el, v) => { el.style.opacity = v; el.style.display = v > 0 ? '' : 'none'; };
+function track(keys, t) { if (t <= keys[0][0]) return [keys[0][1], keys[0][2]];
+  for (let i = 0; i < keys.length - 1; i++) { const a = keys[i], b = keys[i + 1]; if (t <= b[0]) { const k = E.io3(P(t, a[0], b[0])); return [L(a[1], b[1], k), L(a[2], b[2], k)]; } }
+  const z = keys[keys.length - 1]; return [z[1], z[2]]; }
+
+const ph = i => `fotos/p${String(i % 20 + 1).padStart(2, '0')}.jpg`;
+for (let i = 0; i < 28; i++) $('lensGrid').insertAdjacentHTML('beforeend', `<img src="${ph(i * 3)}" alt="">`);
+const WIN = [4, 13, 19];
+for (let i = 0; i < 24; i++) $('wall').insertAdjacentHTML('beforeend', `<div class="card${WIN.includes(i) ? ' win' : ''}"><img class="cover" src="${ph(i)}" alt="">${WIN.includes(i) ? '<span class="badge">hook ganador</span>' : ''}</div>`);
+const N = 18; for (let i = 0; i < N; i++) $('ring').insertAdjacentHTML('beforeend', `<div class="rc"><img class="cover" src="${ph(i + 5)}" alt=""><span class="ok"></span></div>`);
+const HOOKS = [['pov: cambiaste tu café de las 3pm por esto', 94], ['no pensé que un termo pudiera hacer esto', 91], ['3 razones por las que ya no compro botellas', 86]];
+HOOKS.forEach(([h, s], i) => $('sH').insertAdjacentHTML('beforeend', `<div class="hook" style="top:${430 + i * 140}px"><span class="ix">0${i + 1}</span><span>${h}</span><span class="sc"><span id="hs${i}">0</span><small>PUNTAJE</small></span><span class="bar"><i id="hb${i}"></i></span></div>`));
+const URL_ = 'tienda.com/termo-acero';
+const CUR = [[0, 1500, 1150], [3.6, 1500, 1150], [4.6, 1240, 700], [4.9, 834, 572], [5.4, 834, 572], [6.2, 900, 1150], [19.4, 1500, 1150], [20.0, 1478, 480], [20.4, 1478, 560], [20.8, 1478, 640], [21.4, 1420, 730], [22.0, 1440, 815], [23.0, 1500, 1150]];
+const CLICKS = [5.15, 20.0, 20.4, 20.8, 22.2];
+
+function render(t) {
+  // --- fase clara (0 – 7) ---
+  const lt = 1 - P(t, 6.9, 7.1); show($('light'), lt);
+  if (lt > 0) {
+    const kIn = E.o5(P(t, .1, .8)), kOut = E.io3(P(t, 2.8, 3.4));
+    S($('kin'), { opacity: P(t, .1, .5) * (1 - kOut), transform: `translateY(${(1 - kIn) * 50 - kOut * 220}px) scale(${L(1, .8, kOut)})` });
+    const step = [[.8, 1.15], [1.45, 1.8], [2.1, 2.45]].reduce((m, [a, b]) => m + E.io5(P(t, a, b)), 0);
+    $('slotIn').style.transform = `translateY(${-step * 150}px)`;
+    const aIn = E.o5(P(t, 3.0, 3.9));
+    S($('app'), { opacity: P(t, 3.0, 3.3), transform: `translateY(${(1 - aIn) * 140}px) scale(${L(.94, 1, aIn)})` });
+    $('url').textContent = URL_.slice(0, Math.round(URL_.length * P(t, 3.7, 4.8)));
+    $('caret').style.opacity = Math.floor(t * 2.5) % 2 || (t > 3.7 && t < 4.8) ? 1 : 0;
+    $('inp').style.borderColor = t > 3.6 ? '#ff3d7f' : '#e9e4df';
+    $('gen').style.transform = `scale(${1 - .06 * Math.sin(Math.PI * P(t, 5.05, 5.3))})`;
+    const lk = E.io5(P(t, 5.3, 6.9)), r = L(0, 1250, lk);
+    S($('lens'), { left: 860 - r + 'px', top: 610 - r + 'px', width: r * 2 + 'px', height: r * 2 + 'px', opacity: t > 5.3 ? 1 : 0, boxShadow: `0 0 0 ${10 * (1 - lk)}px rgba(255,255,255,.35)` });
+    $('lensGrid').style.transform = `translate(-50%,-50%) scale(${L(.55, 1, lk)}) rotate(${L(-8, 0, lk)}deg)`;
+    $('lensGrid').style.left = r + 'px'; $('lensGrid').style.top = r + 'px';
+  }
+  // --- muro 3D (7 – 10.6) ---
+  const s3 = W(t, 6.8, 10.7, .5); show($('s3'), s3);
+  if (s3 > 0) {
+    const k = P(t, 6.8, 10.7);
+    S($('wall'), { transform: `translateY(-50%) rotateY(${L(-26, -14, k)}deg) rotateX(${L(8, 4, k)}deg) translateX(${L(160, -120, k)}px) translateZ(${L(-300, -100, E.o3(k))}px)` });
+    [...$('wall').children].forEach((c, i) => { const w = WIN.includes(i); const a = 8.2 + WIN.indexOf(i) * .3;
+      c.style.opacity = w ? 1 : L(1, .35, P(t, 8.0, 8.6)); c.style.transform = w ? `scale(${L(1, 1.12, E.back(P(t, a, a + .5)))}) translateZ(40px)` : '';
+      const b = c.querySelector('.badge'); if (b) S(b, { opacity: P(t, a + .2, a + .4) }); });
+  }
+  // --- hooks (10.5 – 14.4) ---
+  const sH = W(t, 10.5, 14.4, .4); show($('sH'), sH);
+  if (sH > 0) {
+    $('hl').style.opacity = P(t, 10.6, 11);
+    [...$('sH').querySelectorAll('.hook')].forEach((h, i) => { const a = 10.9 + i * .45, k = E.o5(P(t, a, a + .7));
+      S(h, { opacity: k, transform: `translateX(${(1 - k) * -80}px)` });
+      const sc = E.o3(P(t, a + .2, a + 1.6)); $('hs' + i).textContent = Math.round(HOOKS[i][1] * sc); $('hb' + i).style.width = HOOKS[i][1] * sc + '%'; });
+  }
+  // --- carrusel (14.3 – 19.4) ---
+  const s4 = W(t, 14.3, 19.4, .5); show($('s4'), s4);
+  if (s4 > 0) {
+    const R = 900, rot = L(30, -110, P(t, 14.3, 19.4)), zin = E.o5(P(t, 14.3, 15.4));
+    $('ring').style.transform = `translateZ(${L(-1300, -1020, zin)}px) rotateX(-6deg) rotateY(${rot}deg)`;
+    [...$('ring').children].forEach((c, i) => { c.style.transform = `rotateY(${i * 360 / N}deg) translateZ(${R}px)`;
+      c.querySelector('.ok').style.opacity = t > 15 + i * .28 ? 1 : 0; });
+    $('gc').textContent = Math.round(24 * E.io3(P(t, 14.6, 18.8)));
+    $('genTxt').style.opacity = P(t, 14.5, 15);
+  }
+  // --- campaña (19.2 – 23.5) ---
+  const s5 = W(t, 19.2, 23.5, .4); show($('s5'), s5);
+  if (s5 > 0) {
+    const up = E.o5(P(t, 19.2, 20.0)); $('ph').style.transform = `translateY(${(1 - up) * 500}px) rotate(${L(-6, -3, up)}deg)`;
+    const pin = E.o5(P(t, 19.4, 20.1)); S($('panel'), { opacity: pin, transform: `translateX(${(1 - pin) * 80}px)` });
+    [20.05, 20.45, 20.85].forEach((a, i) => { const k = E.o3(P(t, a, a + .2)); $('t' + i).style.background = k > .5 ? '#2ee27a' : '#34343a'; $('t' + i).firstChild.style.left = L(4, 28, k) + 'px'; });
+    const b = E.io3(P(t, 21.2, 21.9)); $('sli').style.width = b * 70 + '%'; $('slb').style.left = b * 70 + '%'; $('bud').textContent = '$' + Math.round(L(10, 50, b));
+    $('launch').style.transform = `scale(${1 - .05 * Math.sin(Math.PI * P(t, 22.1, 22.35))})`;
+    $('launch').style.background = t > 22.2 ? '#ff3d7f' : '#fff'; $('launch').style.color = t > 22.2 ? '#fff' : '#111';
+    $('launch').textContent = t > 22.2 ? '✓ 24 anuncios en marcha' : 'lanzar 24 anuncios';
+  }
+  // --- números (23.4 – 27.3) ---
+  const sN = W(t, 23.4, 27.3, .3); show($('sN'), sN);
+  if (sN > 0) {
+    const n = (id, a, b) => { const k = W(t, a, b, .25), e = E.o5(P(t, a, a + .5)); S($(id), { opacity: k, transform: `scale(${L(.85, 1, e)})`, filter: `blur(${(1 - k) * 12}px)` }); };
+    n('n1', 23.5, 24.95); n('n2', 24.95, 26.2); n('n3', 26.2, 27.35);
+    const jitter = t < 24.4 ? (Math.floor(t * 30) % 7) / 10 : 0;
+    $('roi').textContent = (L(1, 3.2, E.o3(P(t, 23.5, 24.4))) + jitter * (1 - P(t, 23.5, 24.4))).toFixed(1) + 'x';
+  }
+  // --- logo (27.2 – 30) ---
+  const sl = W(t, 27.2, 30.01, .35); show($('logo'), sl);
+  if (sl > 0) {
+    S($('licon'), { transform: `scale(${E.back(P(t, 27.3, 27.9))}) rotate(${L(-30, 0, E.o5(P(t, 27.3, 28)))}deg)` });
+    S($('lword'), { opacity: P(t, 27.6, 28.0), transform: `translateX(${(1 - E.o5(P(t, 27.6, 28.4))) * -40}px)` });
+    $('ltag').style.opacity = P(t, 28.2, 28.7);
+  }
+  // fundido a claro para el loop
+
+  const [cx, cy] = track(CUR, t), press = CLICKS.reduce((m, c) => Math.max(m, 1 - Math.abs(t - c) / .12), 0);
+  const dark = t > 7 && t < 29.4;
+  S($('cursor'), { transform: `translate(${cx}px,${cy}px) scale(${1 - .18 * C(press)})`, opacity: (t > 3.5 && t < 6.2) || (t > 19.4 && t < 23) ? 1 : 0 });
+  $('cursor').firstChild.setAttribute('fill', dark ? '#fff' : '#111'); $('cursor').firstChild.setAttribute('stroke', dark ? '#111' : '#fff');
+}
+
+const stage = $('stage');
+function fit() { stage.style.transform = `translate(-50%,-50%) scale(${Math.min(innerWidth / 1920, innerHeight / 1080)})`; }
+addEventListener('resize', fit); fit();
+const fixed = new URLSearchParams(location.search).get('t');
+if (fixed !== null) render(+fixed);
+else if (matchMedia('(prefers-reduced-motion: reduce)').matches) render(16);
+else { const t0 = performance.now(); (function tick(now) { render(((now - t0) / 1000) % DUR); requestAnimationFrame(tick); })(t0); }
+</script>
+</body>
+</html>

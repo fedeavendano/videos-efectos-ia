@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Marquesina de texto en contorno</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #0a1226; }
+  .fit { position: fixed; inset: 0; display: grid; place-items: center; }
+  .stage { position: relative; width: 1884px; height: 384px; flex: none; overflow: hidden; display: flex; flex-direction: column; justify-content: center; gap: 10px;
+    background: radial-gradient(ellipse 50% 80% at 20% 30%, rgba(198, 244, 50, .07), transparent 70%),
+                radial-gradient(ellipse 50% 80% at 80% 80%, rgba(56, 189, 248, .08), transparent 70%), #0a1226; }
+  .row { display: flex; width: max-content; animation: slide var(--dur) linear infinite; }
+  .row.rev { animation-direction: reverse; }
+  @keyframes slide { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+  .ph { padding: 0 34px; white-space: nowrap; cursor: default;
+    font: 400 112px/1.05 "Anton", "Bebas Neue", Impact, "Arial Narrow", sans-serif; text-transform: uppercase; letter-spacing: .005em;
+    color: transparent; -webkit-text-stroke: 1.6px var(--c); transition: color .35s ease, text-shadow .35s ease; }
+  .row:nth-child(1) .ph { --c: #c6f432; --glow: rgba(198, 244, 50, .35); }
+  .row:nth-child(2) .ph { --c: #7dd3fc; --glow: rgba(125, 211, 252, .35); }
+  .ph:hover, .ph.lit { color: var(--c); text-shadow: 0 0 40px var(--glow); }
+  .ph::after { content: "✦"; padding-left: 68px; font-size: .32em; vertical-align: .9em; color: var(--c); -webkit-text-stroke: 0; }
+
+  .cursor { position: absolute; left: 0; top: 0; z-index: 3; width: 22px; height: 22px; pointer-events: none; transition: opacity .3s; }
+  .cursor.off { opacity: 0; }
+  @media (prefers-reduced-motion: reduce) { .row { animation: none; } }
+</style>
+</head>
+<body>
+<div class="fit"><div class="stage" id="stage" aria-label="Frases de la marca">
+  <div class="row" id="r1" style="--dur:100s"></div>
+  <div class="row rev" id="r2" style="--dur:115s"></div>
+  <svg class="cursor" id="cursor" viewBox="0 0 22 22" aria-hidden="true"><path d="M3 2l15 8-6.5 1.6L9 18z" fill="#fff" stroke="#0a1226" stroke-width="1.4" stroke-linejoin="round"/></svg>
+</div></div>
+<script>
+// Cambia las frases por las de tu marca.
+const ROW1 = ['Diseño que vende', 'Marca memorable', 'Ideas con impacto'];
+const ROW2 = ['Resultados reales', 'Contenido que conecta', 'Crece con propósito'];
+const html = list => list.map(t => `<span class="ph">${t}</span>`).join('');
+// 4 copias: -50 % cae justo al inicio de la 3.ª copia, así el bucle no salta
+document.getElementById('r1').innerHTML = html(ROW1).repeat(4);
+document.getElementById('r2').innerHTML = html(ROW2).repeat(4);
+
+// Demo: mientras nadie mueve el mouse, un cursor recorre las frases y las va encendiendo
+const stage = document.getElementById('stage'), cursor = document.getElementById('cursor');
+const PATH = [[300, 140], [980, 120], [1500, 150], [1300, 270], [700, 260], [260, 250], [300, 140]];
+const SEG = 1.4, ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+let demo = true, t0 = null, lit = null;
+stage.addEventListener('pointermove', () => { if (demo) { demo = false; cursor.classList.add('off'); lit?.classList.remove('lit'); } });
+function tick(now) {
+  if (!demo) return;
+  if (t0 === null) t0 = now;
+  const t = ((now - t0) / 1000 / SEG) % (PATH.length - 1), i = Math.floor(t), f = ease(t - i);
+  const x = PATH[i][0] + (PATH[i + 1][0] - PATH[i][0]) * f, y = PATH[i][1] + (PATH[i + 1][1] - PATH[i][1]) * f;
+  cursor.style.transform = `translate(${x}px, ${y}px)`;
+  const s = stage.getBoundingClientRect(), k = s.width / 1884;
+  const el = document.elementsFromPoint(s.left + x * k, s.top + y * k).find(n => n.classList?.contains('ph'));
+  if (el !== lit) { lit?.classList.remove('lit'); el?.classList.add('lit'); lit = el; }
+  requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+
+const fit = () => stage.style.transform = `scale(${Math.min(innerWidth / 1884, innerHeight / 384)})`;
+fit(); addEventListener('resize', fit);
+</script>
+</body>
+</html>

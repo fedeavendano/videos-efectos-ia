@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Menú fluido con marquesina</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@500&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#120c08;--band:#ffb547;--ink:#1c1008;--txt:#f7ecdf}
+  *{box-sizing:border-box;margin:0}
+  html,body{height:100%}
+  body{background:var(--bg);color:var(--txt);font:500 14px/1 Inter,system-ui,sans-serif;display:flex;flex-direction:column}
+  header{display:flex;justify-content:space-between;padding:22px 28px;color:#b49d86;letter-spacing:.08em;text-transform:uppercase;font-size:12px}
+  .menu{flex:1;display:flex;flex-direction:column}
+  .item{flex:1;position:relative;overflow:hidden;border-top:1px solid #f7ecdf1f;min-height:90px}
+  .item:last-child{border-bottom:1px solid #f7ecdf1f}
+  .item > a{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:inherit;text-decoration:none;
+            font:400 clamp(40px,6vw,84px)/1 'Instrument Serif',serif;letter-spacing:-.01em}
+  .item > a:focus-visible{outline:2px solid var(--band);outline-offset:-6px}
+  .band{position:absolute;inset:0;background:var(--band);color:var(--ink);pointer-events:none;transform:translateY(101%);display:flex;align-items:center;overflow:hidden}
+  .band.anim{transition:transform .6s cubic-bezier(.19,1,.22,1)}
+  .band .inner{display:flex;transform:translateY(-101%)}
+  .band.anim .inner{transition:transform .6s cubic-bezier(.19,1,.22,1)}
+  .track{display:flex;align-items:center;gap:28px;padding-right:28px;white-space:nowrap;animation:roll 14s linear infinite;flex:none}
+  .track span{font:italic 400 clamp(40px,6vw,84px)/1 'Instrument Serif',serif}
+  .track i{width:clamp(110px,12vw,170px);height:clamp(52px,6vw,80px);border-radius:999px;background-size:cover;background-position:center;flex:none;box-shadow:0 0 0 2px #1c100822}
+  @keyframes roll{to{transform:translateX(-100%)}}
+  @media (prefers-reduced-motion:reduce){.track{animation:none}.band.anim,.band.anim .inner{transition:none}}
+</style>
+</head>
+<body>
+<header><span>Destinos · Otoño 2026</span><span>04 ciudades</span></header>
+<nav class="menu" id="menu" aria-label="Destinos">
+  <div class="item" data-img="fotos/ciudad.jpg"><a href="#">San Francisco</a></div>
+  <div class="item" data-img="fotos/playa.jpg"><a href="#">Malibú</a></div>
+  <div class="item" data-img="fotos/montana.jpg"><a href="#">Zermatt</a></div>
+  <div class="item" data-img="fotos/aurora.jpg"><a href="#">Tromsø</a></div>
+</nav>
+<script>
+for (const item of document.querySelectorAll('.item')) {
+  const name = item.querySelector('a').textContent, img = item.dataset.img;
+  const seq = Array(4).fill(`<span>${name}</span><i style="background-image:url('${img}')"></i>`).join('');
+  const band = document.createElement('div'); band.className = 'band'; band.setAttribute('aria-hidden', 'true');
+  band.innerHTML = `<div class="inner"><div class="track">${seq}</div><div class="track">${seq}</div></div>`;
+  item.appendChild(band);
+  const inner = band.firstChild;
+  // ¿el cursor entró/salió más cerca del borde de arriba o del de abajo?
+  const edge = e => { const r = item.getBoundingClientRect(); return (e.clientY - r.top) < r.height / 2 ? 'top' : 'bottom'; };
+  const place = (side, anim) => {
+    band.classList.toggle('anim', anim);
+    const y = side === 'top' ? -101 : side === 'bottom' ? 101 : 0;
+    band.style.transform = `translateY(${y}%)`; inner.style.transform = `translateY(${-y}%)`;   // la banda y su contenido se mueven en sentidos opuestos
+  };
+  const enter = side => { place(side, false); band.offsetWidth; place(null, true); };
+  item.addEventListener('pointerenter', e => enter(edge(e)));
+  item.addEventListener('pointerleave', e => place(edge(e), true));
+  item.addEventListener('focusin', () => enter('bottom'));
+  item.addEventListener('focusout', () => place('bottom', true));
+}
+</script>
+</body>
+</html>

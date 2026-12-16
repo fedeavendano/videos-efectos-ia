@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nimbo — lanzamiento de agentes en la nube</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter+Tight:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html,body { width:100%; height:100%; background:#000; overflow:hidden; }
+  .stage { position:absolute; left:50%; top:50%; width:1920px; height:1080px; overflow:hidden; background:#0d0f13;
+           font-family:"Inter Tight",system-ui,sans-serif; color:#f1f3f7; letter-spacing:-.02em; }
+  .layer { position:absolute; inset:0; }
+  img { display:block; }
+  .cover { width:100%; height:100%; object-fit:cover; }
+  :root { --cy:#3ee6ff; }
+  em { font-family:"Instrument Serif",Georgia,serif; font-style:italic; font-weight:400; color:var(--cy); letter-spacing:-.01em; }
+  .mono { font-family:"JetBrains Mono",monospace; letter-spacing:.08em; }
+  .kick { font-size:20px; color:var(--cy); text-transform:uppercase; }
+  .kick::before { content:"✳ "; }
+  .h { font-weight:600; line-height:1.02; }
+
+  /* 1: app */
+  #s1 { perspective:1800px; }
+  #app { position:absolute; left:260px; top:110px; width:1400px; height:820px; border-radius:22px; background:#15181e; box-shadow:inset 0 0 0 1px #262a33, 0 60px 140px rgba(0,0,0,.6); overflow:hidden; transform-origin:50% 0; }
+  .tbar { height:46px; display:flex; align-items:center; gap:9px; padding:0 18px; border-bottom:1px solid #232730; }
+  .tbar i { width:12px; height:12px; border-radius:50%; background:#2b3039; }
+  .sb { position:absolute; left:0; top:46px; bottom:0; width:330px; border-right:1px solid #232730; padding:22px 16px; }
+  .sb .brand { display:flex; align-items:center; gap:10px; font-size:20px; font-weight:700; margin-bottom:26px; }
+  .th { display:flex; align-items:center; gap:12px; padding:13px 14px; border-radius:12px; font-size:17px; color:#b8bfcc; margin-bottom:6px; }
+  .th.on { background:#1f2430; color:#fff; }
+  .spin { width:18px; height:18px; border-radius:50%; border:2.5px solid rgba(62,230,255,.25); border-top-color:var(--cy); }
+  .mainp { position:absolute; left:370px; top:80px; right:50px; }
+  .msg { margin-bottom:16px; padding:18px 22px; border-radius:16px; background:#1b1f27; font-size:18px; color:#c7cdd8; line-height:1.5; max-width:820px; }
+  .msg.u { margin-left:auto; background:#222836; color:#fff; max-width:620px; }
+  .step { display:flex; align-items:center; gap:14px; padding:10px 4px; font-size:17px; color:#9aa3b2; border-bottom:1px solid #1f232b; }
+  .step b { margin-left:auto; color:#7be38f; font-weight:600; }
+  #bigL { position:absolute; left:150px; top:600px; font-size:150px; text-shadow:0 10px 60px rgba(0,0,0,.6); }
+
+  /* 2: cierra la laptop */
+  #s2 { background:radial-gradient(ellipse at 50% 100%, #2a2f38, #121419 70%); }
+  #close { position:absolute; left:0; right:0; top:50px; text-align:center; font-size:190px; }
+  /* laptop 3D realista */
+  #s2 { perspective:2600px; perspective-origin:50% 18%; }
+  #spot { position:absolute; left:50%; top:330px; width:1700px; height:900px; margin-left:-850px; background:radial-gradient(ellipse at 50% 45%, rgba(120,140,170,.20), rgba(0,0,0,0) 62%); }
+  #floor { position:absolute; left:0; right:0; top:700px; bottom:0; background:linear-gradient(180deg, rgba(0,0,0,0), rgba(0,0,0,.45)); }
+  #rig { position:absolute; left:50%; top:770px; width:0; height:0; transform-style:preserve-3d; }
+  #shadow { position:absolute; left:-560px; top:-360px; width:1120px; height:760px; border-radius:60px; background:rgba(0,0,0,.85); filter:blur(38px); transform:translateZ(-6px); }
+  #deck { position:absolute; left:-520px; top:-350px; width:1040px; height:700px; border-radius:34px; transform-style:preserve-3d;
+          background:linear-gradient(172deg,#5a5f67 0%,#454950 30%,#383b41 70%,#2e3136 100%); box-shadow:inset 0 0 0 2px rgba(255,255,255,.07), inset 0 3px 0 rgba(255,255,255,.12); }
+  #deck::after { content:""; position:absolute; inset:0; border-radius:34px; background:linear-gradient(100deg, rgba(255,255,255,0) 30%, rgba(255,255,255,.07) 48%, rgba(255,255,255,0) 62%); }
+  #kbd { position:absolute; left:74px; right:74px; top:64px; height:330px; border-radius:16px; background:#16181c; padding:12px; display:grid; grid-template-columns:repeat(14,1fr); grid-auto-rows:1fr; gap:8px; box-shadow:inset 0 2px 6px rgba(0,0,0,.7); }
+  #kbd i { border-radius:7px; background:linear-gradient(180deg,#2a2d33,#1d1f23); box-shadow:inset 0 1px 0 rgba(255,255,255,.07), 0 1px 1px rgba(0,0,0,.8); }
+  #kbd i.w2 { grid-column:span 2; } #kbd i.sp { grid-column:span 6; }
+  #pad { position:absolute; left:50%; top:430px; width:450px; height:240px; margin-left:-225px; border-radius:18px; background:linear-gradient(170deg,#4b4f56,#3a3d43); box-shadow:inset 0 0 0 1.5px rgba(0,0,0,.35), inset 0 2px 0 rgba(255,255,255,.08); }
+  #edge { position:absolute; left:20px; right:20px; bottom:0; height:24px; transform-origin:50% 100%; transform:rotateX(-90deg); border-radius:0 0 14px 14px; background:linear-gradient(180deg,#5c6168,#25272b); }
+  #spill { position:absolute; left:0; right:0; top:0; height:420px; border-radius:34px 34px 0 0; background:radial-gradient(ellipse at 50% 0%, rgba(62,230,255,.28), rgba(62,230,255,0) 70%); }
+  #lid { position:absolute; left:0; top:-680px; width:1040px; height:680px; transform-origin:50% 100%; transform-style:preserve-3d; }
+  #lidFront, #lidBack { position:absolute; inset:0; border-radius:32px 32px 10px 10px; backface-visibility:hidden; }
+  #lidFront { background:#0a0b0d; box-shadow:inset 0 0 0 2px #2a2d33; padding:24px 24px 34px; }
+  #lidBack { transform:rotateY(180deg) translateZ(1px); background:linear-gradient(185deg,#5d626a 0%,#474b52 35%,#383b41 100%); box-shadow:inset 0 0 0 2px rgba(255,255,255,.08);
+             display:flex; align-items:center; justify-content:center; }
+  #lidBack::after { content:""; position:absolute; inset:0; border-radius:inherit; background:linear-gradient(120deg, rgba(255,255,255,0) 35%, rgba(255,255,255,.10) 50%, rgba(255,255,255,0) 65%); }
+  #notch { position:absolute; left:50%; top:24px; width:150px; height:26px; margin-left:-75px; border-radius:0 0 12px 12px; background:#0a0b0d; z-index:3; }
+  #scr { position:relative; width:100%; height:100%; border-radius:12px; overflow:hidden; background:#101318; }
+  #scrUI { position:absolute; inset:0; display:flex; }
+  #scrUI .side { width:230px; height:100%; background:#14181e; border-right:1px solid #222731; padding:50px 18px; }
+  #scrUI .side b { display:block; height:16px; border-radius:6px; background:#232833; margin-bottom:16px; }
+  #scrUI .side b.on { background:#1d3540; box-shadow:inset 3px 0 0 #3ee6ff; }
+  #scrUI .main { flex:1; padding:60px 40px; }
+  #scrUI .ln { height:14px; border-radius:6px; background:#20252e; margin-bottom:16px; }
+  #scrUI .card { margin-top:30px; height:130px; border-radius:14px; background:#171c23; box-shadow:inset 0 0 0 1px #262c36; padding:22px; }
+  #scrUI .card i { display:block; height:10px; border-radius:5px; margin-bottom:14px; background:#2a313c; }
+  #scrUI .card i.c { background:linear-gradient(90deg,#3ee6ff,rgba(62,230,255,.2)); width:60%; }
+  #glare { position:absolute; inset:0; background:linear-gradient(118deg, rgba(255,255,255,.10) 0%, rgba(255,255,255,.03) 30%, rgba(255,255,255,0) 45%); }
+  #sleep { position:absolute; inset:0; background:#000; }
+  #grain { position:absolute; inset:0; opacity:.07; mix-blend-mode:overlay; pointer-events:none; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+  #floorGlow { position:absolute; left:50%; top:620px; width:1100px; height:420px; margin-left:-550px; border-radius:50%; background:radial-gradient(ellipse, rgba(62,230,255,.16), rgba(62,230,255,0) 65%); }
+
+  /* 3: handoff */
+  #k3 { position:absolute; left:150px; top:330px; }
+  #h3 { position:absolute; left:150px; top:380px; font-size:110px; }
+  #pill3 { position:absolute; left:150px; top:640px; display:flex; align-items:center; gap:12px; padding:12px 22px; border-radius:24px; background:#132028; color:#bff6ff; font-size:20px; box-shadow:inset 0 0 0 1px #1f3a45; }
+  #pill3 i { width:10px; height:10px; border-radius:50%; background:#2ee27a; box-shadow:0 0 12px #2ee27a; }
+  #list { position:absolute; left:1060px; top:230px; width:720px; }
+  .li { position:relative; display:flex; gap:20px; align-items:center; padding:20px 24px; margin-bottom:16px; border-radius:18px; background:#151920; box-shadow:inset 0 0 0 1px #242934; }
+  .li .ic { flex:none; width:46px; height:46px; border-radius:12px; background:#1e2430; display:flex; align-items:center; justify-content:center; }
+  .li b { display:block; font-size:22px; font-weight:600; }
+  .li small { font-family:"JetBrains Mono",monospace; font-size:14px; color:#7d8696; }
+  .li .ok { margin-left:auto; width:30px; height:30px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:16px; color:#0d0f13; font-weight:800; }
+
+  /* 4: log */
+  #h4 { position:absolute; left:150px; top:380px; font-size:92px; }
+  #k4 { position:absolute; left:150px; top:330px; }
+  #term { position:absolute; left:1100px; top:250px; width:690px; height:580px; border-radius:20px; background:#0a0c10; box-shadow:inset 0 0 0 1px #242934, 0 40px 100px rgba(0,0,0,.5); padding:70px 34px 30px; font-family:"JetBrains Mono",monospace; font-size:19px; line-height:2; color:#b9c2d0; letter-spacing:0; }
+  #term .hd { position:absolute; left:0; right:0; top:0; height:50px; display:flex; align-items:center; gap:10px; padding:0 18px; border-bottom:1px solid #1d2129; color:#6d7584; font-size:15px; }
+  #term .g { color:#7be38f; } #term .c { color:var(--cy); } #term .d { color:#5d6574; }
+
+  /* 5: ciudad */
+  #city { position:absolute; inset:-40px; }
+  #city img { width:100%; height:100%; object-fit:cover; }
+  #tint { position:absolute; inset:0; }
+  #h5 { position:absolute; left:0; right:0; top:170px; text-align:center; font-size:120px; text-shadow:0 10px 50px rgba(0,0,0,.5); }
+  #prs { position:absolute; left:0; right:0; top:560px; display:flex; justify-content:center; gap:30px; }
+  .pr { width:470px; padding:24px 26px; border-radius:18px; background:rgba(14,17,23,.72); backdrop-filter:blur(14px); box-shadow:inset 0 0 0 1px rgba(255,255,255,.1); }
+  .pr .t { display:flex; align-items:center; gap:12px; font-size:21px; font-weight:600; }
+  .pr .t span:last-child { margin-left:auto; font-size:13px; padding:4px 9px; border-radius:7px; background:rgba(62,230,255,.15); color:var(--cy); font-family:"JetBrains Mono",monospace; }
+  .pr .m { margin-top:10px; font-family:"JetBrains Mono",monospace; font-size:14px; color:#8d96a6; letter-spacing:0; }
+  .pr .bar { margin-top:16px; height:4px; border-radius:2px; background:rgba(255,255,255,.1); overflow:hidden; }
+  .pr .bar i { display:block; height:100%; background:var(--cy); }
+  #k5 { position:absolute; left:0; right:0; top:800px; text-align:center; font-size:22px; color:#ffd9a8; }
+
+  /* 6: local / nube */
+  #h6 { position:absolute; left:150px; top:360px; font-size:120px; }
+  .node { position:absolute; top:330px; width:200px; text-align:center; }
+  .node .bx { width:200px; height:200px; border-radius:36px; background:#151920; box-shadow:inset 0 0 0 2px #262b35; display:flex; align-items:center; justify-content:center; }
+  .node span { display:block; margin-top:20px; font-size:17px; color:#8d96a6; }
+  #wire { position:absolute; left:1230px; top:430px; width:330px; height:2px; background:repeating-linear-gradient(90deg,#3a404c 0 10px, transparent 10px 20px); }
+  #pulse { position:absolute; top:422px; width:18px; height:18px; border-radius:50%; background:var(--cy); box-shadow:0 0 20px var(--cy); }
+  #thr { position:absolute; left:1030px; top:680px; width:730px; padding:22px 26px; border-radius:18px; background:#151920; box-shadow:inset 0 0 0 1px #242934; display:flex; align-items:center; gap:14px; font-size:21px; font-weight:600; }
+  #thr .badge { margin-left:auto; font-size:14px; padding:6px 12px; border-radius:8px; font-family:"JetBrains Mono",monospace; }
+
+  /* 7: marca */
+  #fin { display:flex; flex-direction:column; align-items:center; justify-content:center; background:radial-gradient(ellipse at 50% 40%, #16202a, #0d0f13 65%); }
+  #mark { width:190px; height:130px; filter:drop-shadow(0 0 24px rgba(62,230,255,.55)); }
+  #word { font-size:150px; font-weight:700; letter-spacing:-.04em; margin-top:10px; }
+  #tag { font-size:52px; margin-top:-6px; }
+  #cta { margin-top:44px; display:flex; align-items:center; gap:28px; }
+  #dl { padding:18px 30px; border-radius:14px; background:#f1f3f7; color:#0d0f13; font-size:21px; font-weight:700; }
+  #url { font-size:20px; color:#8d96a6; }
+</style>
+</head>
+<body>
+<div class="stage" id="stage">
+  <div class="layer" id="s1">
+    <div id="app"><div class="tbar"><i></i><i></i><i></i></div>
+      <div class="sb"><div class="brand"><svg width="30" height="22" viewBox="0 0 60 40"><path d="M16 36h30a12 12 0 0 0 0-24 16 16 0 0 0-30-2 13 13 0 0 0 0 26z" fill="none" stroke="#3ee6ff" stroke-width="4"/></svg>Nimbo</div>
+        <div class="th on"><span class="spin"></span>Refactor de sesiones</div><div class="th"><span class="spin"></span>Test e2e inestable</div><div class="th"><span class="spin"></span>Límites de tasa</div>
+        <div class="th" style="opacity:.5">✓ Migración de pagos</div><div class="th" style="opacity:.5">✓ Docs de la API</div></div>
+      <div class="mainp"><div class="msg u">Mueve la validación de sesión al middleware y cúbrela con pruebas.</div>
+        <div class="msg">Voy a extraer la validación a <span style="color:#3ee6ff">auth/middleware.ts</span>, actualizar 9 rutas y añadir pruebas de expiración y rotación de tokens.</div>
+        <div class="step"><span class="spin"></span>Leyendo 14 archivos<b>hecho</b></div><div class="step"><span class="spin"></span>Escribiendo middleware<b>hecho</b></div><div class="step"><span class="spin"></span>Actualizando rutas<b id="st3">…</b></div></div>
+    </div>
+    <div id="bigL" class="h">3 agentes.<br><em>A mitad de tarea.</em></div>
+  </div>
+
+  <div class="layer" id="s2"><div id="close" class="h">Cierra la <em>laptop.</em></div>
+    <div id="spot"></div><div id="floor"></div><div id="floorGlow"></div>
+    <div id="rig"><div id="shadow"></div>
+      <div id="deck"><div id="spill"></div><div id="kbd"></div><div id="pad"></div><div id="edge"></div>
+        <div id="lid"><div id="lidFront"><div id="notch"></div><div id="scr">
+            <div id="scrUI"><div class="side"><b style="width:70%"></b><b class="on"></b><b></b><b></b><b style="width:60%;opacity:.5"></b></div>
+              <div class="main"><div class="ln" style="width:40%;margin-left:auto"></div><div class="ln" style="width:70%"></div><div class="ln" style="width:55%"></div>
+                <div class="card"><i class="c"></i><i style="width:80%"></i><i style="width:45%"></i></div><div class="card"><i class="c" style="width:40%"></i><i style="width:70%"></i><i style="width:30%"></i></div></div></div>
+            <div id="sleep"></div><div id="glare"></div></div></div>
+          <div id="lidBack"><svg width="120" height="80" viewBox="0 0 60 40" style="opacity:.35"><path d="M16 36h30a12 12 0 0 0 0-24 16 16 0 0 0-30-2 13 13 0 0 0 0 26z" fill="none" stroke="#d8dde5" stroke-width="2"/></svg></div></div>
+      </div></div><div id="grain"></div></div>
+
+  <div class="layer" id="s3"><div id="k3" class="kick mono">Cuando tu laptop duerme</div><div id="h3" class="h">Tu trabajo se va<br><em>contigo.</em></div>
+    <div id="pill3"><i></i>Continuando en la nube</div><div id="list"></div></div>
+
+  <div class="layer" id="s4"><div id="k4" class="kick mono">Hilo en la nube</div><div id="h4" class="h">Retoma justo donde<br><em>lo dejaste.</em></div>
+    <div id="term"><div class="hd">● nimbo · refactor-de-sesiones · sandbox</div><div id="log"></div></div></div>
+
+  <div class="layer" id="s5"><div id="city"><img src="fotos/ciudad.jpg" alt=""></div><div id="tint"></div>
+    <div id="h5" class="h">Tú <em>duermes.</em> Ellos entregan.</div><div id="prs"></div>
+    <div id="k5" class="mono">✳ 3 PULL REQUESTS LISTOS AL AMANECER</div></div>
+
+  <div class="layer" id="s6"><div id="h6" class="h">Local cuando<br><em>estás.</em></div>
+    <div class="node" id="nL" style="left:1030px"><div class="bx"><svg width="90" height="90" viewBox="0 0 24 24" fill="none" stroke="#f1f3f7" stroke-width="1.5"><rect x="4" y="5" width="16" height="11" rx="1.6"/><path d="M2 19h20"/></svg></div><span class="mono">EN ESTA LAPTOP</span></div>
+    <div id="wire"></div><div id="pulse"></div>
+    <div class="node" id="nC" style="left:1560px"><div class="bx"><svg width="100" height="70" viewBox="0 0 60 40"><path d="M16 36h30a12 12 0 0 0 0-24 16 16 0 0 0-30-2 13 13 0 0 0 0 26z" fill="none" stroke="#f1f3f7" stroke-width="3"/></svg></div><span class="mono">NUBE</span></div>
+    <div id="thr"><span class="spin"></span>Refactor de sesiones<span class="badge" id="bdg"></span></div></div>
+
+  <div class="layer" id="fin"><svg id="mark" viewBox="0 0 60 40"><path id="cl" d="M16 36h30a12 12 0 0 0 0-24 16 16 0 0 0-30-2 13 13 0 0 0 0 26z" fill="none" stroke="#3ee6ff" stroke-width="2.6" stroke-linejoin="round"/></svg>
+    <div id="word">Nimbo</div><div id="tag" class="h">Cierra la <em>laptop.</em></div>
+    <div id="cta"><span id="dl">Descargar para escritorio ↓</span><span id="url" class="mono">NIMBO.DEV</span></div></div>
+</div>
+
+<script>
+const DUR = 30;
+const C = x => x < 0 ? 0 : x > 1 ? 1 : x, P = (t, a, b) => C((t - a) / (b - a)), L = (a, b, k) => a + (b - a) * k;
+const E = { o3: x => 1 - Math.pow(1 - x, 3), o5: x => 1 - Math.pow(1 - x, 5), io3: x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2,
+  back: x => { const c = 1.5; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); } };
+const W = (t, a, b, f = .4) => Math.min(P(t, a, a + f), 1 - P(t, b - f, b));
+const $ = id => document.getElementById(id), S = (el, o) => Object.assign(el.style, o);
+const show = (el, v) => { el.style.opacity = v; el.style.display = v > 0 ? '' : 'none'; };
+const rise = (el, t, a, d = 50) => { const k = E.o5(P(t, a, a + .8)); S(el, { opacity: P(t, a, a + .3), transform: `translateY(${(1 - k) * d}px)`, filter: `blur(${(1 - k) * 8}px)` }); };
+
+const STEPS = [['Checkpoint guardado', '12 archivos · cambios sin commit incluidos', '<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>'],
+  ['Rama subida', 'feat/sesiones → origin', '<circle cx="6" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="8" r="2.5"/><path d="M6 8.5v7M18 10.5c0 4-6 3-12 5"/>'],
+  ['Conversación transferida', 'tus prompts + respuestas del agente', '<path d="M4 5h16v11H9l-5 4z"/>'],
+  ['Hilo en la nube creado', 'sandbox · entorno y secretos', '<path d="M7 18h10a4 4 0 0 0 0-8 5.5 5.5 0 0 0-10.5-.8A4.4 4.4 0 0 0 7 18z"/>'],
+  ['El agente retoma', 'desde donde se quedó', '<path d="M8 5l11 7-11 7z"/>']];
+STEPS.forEach(([a, b, ic], i) => $('list').insertAdjacentHTML('beforeend', `<div class="li" id="li${i}"><span class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#9aa3b2" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ic}</svg></span><div><b>${a}</b><small>${b}</small></div><span class="ok" id="ok${i}"></span></div>`));
+const LOG = ['<span class="d">01:12</span> <span class="g">✓</span> checkout feat/sesiones @ a41c9e', '<span class="d">01:12</span> <span class="c">›</span> restaurando contexto de la conversación', '<span class="d">01:13</span> <span class="c">›</span> ejecutando suite de pruebas…',
+  '<span class="d">01:16</span> <span class="g">✓</span> 214 pruebas pasaron', '<span class="d">01:17</span> <span class="c">›</span> refactor routes/cuenta.ts', '<span class="d">01:21</span> <span class="g">✓</span> commit 3f9b2d “mover validación de sesión”', '<span class="d">01:21</span> <span class="c">›</span> abriendo pull request…'];
+LOG.forEach(l => $('log').insertAdjacentHTML('beforeend', `<div>${l}</div>`));
+[['Refactor de sesiones', 'feat/sesiones', '+184 −62'], ['Test e2e inestable', 'fix/checkout-e2e', '+47 −19'], ['Límites de tasa', 'feat/rate-limit', '+132 −8']].forEach(([a, b, c], i) =>
+  $('prs').insertAdjacentHTML('beforeend', `<div class="pr" id="pr${i}"><div class="t"><span class="spin" id="ps${i}"></span><span>${a}</span><span>nube</span></div><div class="m" id="pm${i}">⑂ ${b} · ${c}</div><div class="bar"><i id="pb${i}"></i></div></div>`));
+const clLen = $('cl').getTotalLength();
+{ // teclado: cada fila suma 14 columnas ('w' = tecla doble, 's' = barra espaciadora)
+  const rows = ['11111111111111', 'w11111111111 1'.replace(' ', ''), 'w11111111111 1'.replace(' ', ''), 'w11111111111 1'.replace(' ', ''), 'w1111111111w', '111s11111'];
+  rows.forEach(r => [...r].forEach(c => { const i = document.createElement('i'); if (c === 'w') i.className = 'w2'; if (c === 's') i.className = 'sp'; $('kbd').appendChild(i); })); }
+
+function render(t) {
+  document.querySelectorAll('.spin').forEach(s => { if (!s.dataset.done) s.style.transform = `rotate(${t * 360}deg)`; });
+  // 1
+  const s1 = W(t, 0, 4.5, .5); show($('s1'), t < .2 ? 1 : s1);
+  if (t < 4.5) {
+    const k = E.o5(P(t, 0, 1.4)); S($('app'), { transform: `rotateX(${L(18, 8, k) + t * .6}deg) scale(${L(1.06, 1, k)})`, filter: `brightness(${L(1, .55, P(t, .8, 1.6))})` });
+    rise($('bigL').firstChild ? $('bigL') : $('bigL'), t, .8, 70);
+    $('st3').textContent = t > 3 ? 'hecho' : '…';
+  }
+  // 2
+  const s2 = W(t, 4.3, 7.6, .4); show($('s2'), s2);
+  if (s2 > 0) {
+    const b = E.o3(P(t, 4.4, 5.6)); S($('close'), { opacity: P(t, 4.4, 4.8), filter: `blur(${(1 - b) * 30}px)`, transform: `scale(${L(1.08, 1, b)})` });
+    const lid = E.io3(P(t, 5.5, 7.0)), enter = E.o5(P(t, 4.3, 5.6));
+    $('lid').style.transform = `rotateX(${L(-72, -179.5, lid)}deg)`;
+    $('sleep').style.opacity = L(0, .9, P(t, 5.5, 6.6)); $('spill').style.opacity = 1 - P(t, 5.5, 6.5); $('floorGlow').style.opacity = 1 - P(t, 5.5, 6.6);
+    $('rig').style.transform = `translateY(${(1 - enter) * 260}px) scale(.5) rotateX(${L(58, 62, P(t, 4.3, 7.6))}deg) rotateZ(${L(-14, -8, E.io3(P(t, 4.3, 7.6)))}deg)`;
+  }
+  // 3
+  const s3 = W(t, 7.4, 12.2, .4); show($('s3'), s3);
+  if (s3 > 0) {
+    rise($('k3'), t, 7.5, 20); rise($('h3'), t, 7.6); rise($('pill3'), t, 8.1, 20);
+    STEPS.forEach((_, i) => { const a = 8.2 + i * .6; rise($('li' + i), t, a - .4, 30);
+      const done = t > a + .45, o = $('ok' + i); o.style.background = done ? '#2ee27a' : 'transparent'; o.style.boxShadow = done ? '0 0 16px rgba(46,226,122,.5)' : 'inset 0 0 0 2.5px #3a404c';
+      o.textContent = done ? '✓' : ''; o.style.transform = `scale(${done ? E.back(P(t, a + .45, a + .8)) : 1})`; });
+  }
+  // 4
+  const s4 = W(t, 12.0, 16.2, .4); show($('s4'), s4);
+  if (s4 > 0) {
+    rise($('k4'), t, 12.1, 20); rise($('h4'), t, 12.2);
+    const tk = E.o5(P(t, 12.3, 13.1)); S($('term'), { opacity: P(t, 12.3, 12.6), transform: `translateX(${(1 - tk) * 80}px)` });
+    [...$('log').children].forEach((d, i) => { const a = 12.9 + i * .42; d.style.opacity = P(t, a, a + .15); d.style.transform = `translateX(${(1 - E.o3(P(t, a, a + .3))) * 20}px)`; });
+  }
+  // 5
+  const s5 = W(t, 16.0, 22.2, .5); show($('s5'), s5);
+  if (s5 > 0) {
+    const dawn = E.io3(P(t, 19.4, 22));
+    $('city').style.transform = `scale(${L(1.12, 1.02, P(t, 16, 22.2))})`;
+    $('city').firstChild.style.filter = `brightness(${L(.45, .8, dawn)}) saturate(${L(.6, 1.1, dawn)}) hue-rotate(${L(-20, 0, dawn)}deg)`;
+    $('tint').style.background = `linear-gradient(180deg, rgba(10,20,45,${L(.75, .25, dawn)}), rgba(${Math.round(L(10, 120, dawn))},${Math.round(L(15, 60, dawn))},${Math.round(L(40, 20, dawn))},${L(.6, .45, dawn)}))`;
+    rise($('h5'), t, 16.3);
+    [0, 1, 2].forEach(i => { rise($('pr' + i), t, 16.8 + i * .15, 40); const end = 18.6 + i * .6, pk = E.io3(P(t, 17.2, end));
+      $('pb' + i).style.width = pk * 100 + '%'; const ok = t > end; const s = $('ps' + i);
+      s.dataset.done = ok ? 1 : ''; S(s, ok ? { border: 'none', background: '#2ee27a', transform: 'none' } : { border: '', background: '' });
+      $('pb' + i).style.background = ok ? '#2ee27a' : 'var(--cy)';
+      $('pm' + i).innerHTML = ok ? `<span style="color:#7be38f">✓ PR #${3271 + i * 4} · listo para merge</span>` : $('pm' + i).dataset.o || ($('pm' + i).dataset.o = $('pm' + i).innerHTML); });
+    rise($('k5'), t, 20.3, 20);
+  }
+  // 6
+  const s6 = W(t, 22.0, 26.2, .4); show($('s6'), s6);
+  if (s6 > 0) {
+    rise($('h6'), t, 22.2);
+    ['nL', 'nC'].forEach((id, i) => rise($(id), t, 22.4 + i * .15, 30));
+    rise($('wire'), t, 22.6, 0); rise($('thr'), t, 22.9, 30);
+    const back = E.io3(P(t, 23.8, 24.8)), local = t > 24.8;
+    $('pulse').style.left = L(1550, 1222, back) + 'px'; $('pulse').style.opacity = P(t, 22.8, 23.1);
+    $('nC').firstChild.style.boxShadow = !local ? 'inset 0 0 0 2px #3ee6ff, 0 0 50px rgba(62,230,255,.35)' : 'inset 0 0 0 2px #262b35';
+    $('nL').firstChild.style.boxShadow = local ? 'inset 0 0 0 2px #3ee6ff, 0 0 50px rgba(62,230,255,.35)' : 'inset 0 0 0 2px #262b35';
+    $('bdg').textContent = local ? '◻ en esta laptop' : '☁ nube'; S($('bdg'), local ? { background: 'rgba(241,243,247,.12)', color: '#f1f3f7' } : { background: 'rgba(62,230,255,.15)', color: '#3ee6ff' });
+  }
+  // 7
+  const s7 = W(t, 26.0, 30.01, .4); show($('fin'), s7);
+  if (s7 > 0) {
+    $('cl').style.strokeDasharray = clLen; $('cl').style.strokeDashoffset = clLen * (1 - E.io3(P(t, 26.2, 27.4)));
+    rise($('word'), t, 26.9); rise($('tag'), t, 27.3); rise($('cta'), t, 27.8, 20);
+  }
+}
+
+const stage = $('stage');
+function fit() { stage.style.transform = `translate(-50%,-50%) scale(${Math.min(innerWidth / 1920, innerHeight / 1080)})`; }
+addEventListener('resize', fit); fit();
+const fixed = new URLSearchParams(location.search).get('t');
+if (fixed !== null) render(+fixed);
+else if (matchMedia('(prefers-reduced-motion: reduce)').matches) render(21);
+else { const t0 = performance.now(); (function tick(now) { render(((now - t0) / 1000) % DUR); requestAnimationFrame(tick); })(t0); }
+</script>
+</body>
+</html>

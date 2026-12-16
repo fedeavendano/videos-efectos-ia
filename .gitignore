@@ -1,0 +1,6 @@
+# Archivos de trabajo y comprimidos pesados
+.reanimate/
+*.zip
+node_modules/
+.DS_Store
+Thumbs.db

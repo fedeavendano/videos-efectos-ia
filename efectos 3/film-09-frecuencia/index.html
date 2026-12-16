@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Frecuencia — tu podcast, sin estudio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html,body { width:100%; height:100%; background:#000; overflow:hidden; }
+  :root { --bk:#0a0a0a; --bone:#f1efe9; --or:#ff4d1a; --sky:#8ec5ff; }
+  .stage { position:absolute; left:50%; top:50%; width:1920px; height:1080px; overflow:hidden; background:var(--bk); color:var(--bone); font-family:"Bricolage Grotesque",sans-serif; }
+  .layer { position:absolute; inset:0; z-index:0; }
+  .mono { font-family:"IBM Plex Mono",monospace; font-size:17px; letter-spacing:.12em; text-transform:uppercase; }
+  .d { font-weight:800; letter-spacing:-.04em; line-height:.9; }
+  #mx { position:absolute; left:0; top:0; z-index:1; }
+
+  #hud { position:absolute; inset:0; z-index:20; pointer-events:none; }
+  #hud .mono { position:absolute; }
+  #hudL { left:48px; top:40px; } #hudR { right:48px; top:40px; } #hudB { left:48px; bottom:36px; } #hudBR { right:48px; bottom:36px; }
+  #rec { display:inline-block; width:12px; height:12px; border-radius:50%; background:var(--or); margin-right:10px; vertical-align:-1px; }
+
+  #s2 .w { position:absolute; left:0; right:0; top:330px; height:300px; }
+  #s2 .sl { position:absolute; left:0; right:0; top:0; text-align:center; font-size:300px; }
+  #lab2 { position:absolute; left:0; right:0; top:700px; text-align:center; }
+
+  #t3 { position:absolute; left:120px; top:150px; font-size:110px; }
+  #t3 em { font-style:normal; color:var(--or); }
+  #trk { position:absolute; left:160px; top:430px; width:1600px; height:260px; border-radius:20px; background:#141414; box-shadow:inset 0 0 0 1px #222; overflow:hidden; }
+  #wav { position:absolute; left:30px; top:0; bottom:0; display:flex; align-items:center; gap:4px; }
+  #wav i { width:6px; border-radius:3px; background:var(--bone); flex:none; }
+  #ph { position:absolute; top:0; bottom:0; width:3px; background:var(--sky); }
+  .cut { position:absolute; top:400px; padding:8px 14px; border-radius:8px; background:var(--or); color:#0a0a0a; font-weight:600; }
+  #saved { position:absolute; right:160px; top:740px; font-size:120px; color:var(--sky); }
+  #cap3 { position:absolute; left:160px; top:760px; font-size:54px; font-weight:600; }
+
+  #ring { position:absolute; left:0; top:0; }
+  #cover { position:absolute; left:850px; top:430px; width:220px; height:220px; border-radius:24px; background:var(--or); color:#0a0a0a; padding:28px; display:flex; flex-direction:column; justify-content:space-between; }
+  #cover b { font-size:86px; line-height:.85; font-weight:800; letter-spacing:-.05em; }
+  #l4 { position:absolute; left:110px; top:490px; font-size:84px; } #r4 { position:absolute; right:100px; top:490px; font-size:84px; text-align:right; }
+  #r4 small { display:block; font-size:20px; font-family:"IBM Plex Mono"; letter-spacing:.12em; color:#8b8984; margin-top:16px; }
+
+  #tag5 { position:absolute; left:0; right:0; top:850px; text-align:center; font-size:60px; font-weight:600; }
+  #url5 { position:absolute; left:0; right:0; top:945px; text-align:center; color:#8b8984; }
+</style>
+</head>
+<body>
+<div class="stage" id="stage">
+  <canvas id="mx" width="1920" height="1080"></canvas>
+
+  <div class="layer" id="s2"><div class="w" id="w2"></div><div class="mono" id="lab2"></div></div>
+
+  <div class="layer" id="s3">
+    <div class="d" id="t3">Corta los <em>«ehh»</em>.</div>
+    <div id="trk"><div id="wav"></div><div id="ph"></div></div>
+    <div class="mono cut" id="cutA">ehh · 0,8 s</div>
+    <div class="mono cut" id="cutB">silencio · 1,4 s</div>
+    <div class="d" id="saved">−2,2 s</div>
+    <div id="cap3">La IA limpia. <span style="color:#8b8984">Tú hablas.</span></div>
+  </div>
+
+  <div class="layer" id="s4">
+    <canvas id="ring" width="1920" height="1080"></canvas>
+    <div id="cover"><span class="mono" style="font-size:14px">frecuencia · episodio</span><b>EP<br>42</b></div>
+    <div class="d" id="l4">Un clic.</div>
+    <div class="d" id="r4">12 plataformas.<small>publicado a la vez</small></div>
+  </div>
+
+  <div class="layer" id="s5">
+    <div id="tag5">Tu podcast, <span style="color:#ff4d1a">sin estudio.</span></div>
+    <div class="mono" id="url5">graba · edita · publica — frecuencia.fm</div>
+  </div>
+
+  <div id="hud"><span class="mono" id="hudL"><i id="rec"></i>Frecuencia — rec</span><span class="mono" id="hudR">120 bpm · 48 khz</span><span class="mono" id="hudB">00:00.0</span><span class="mono" id="hudBR">−12 db</span></div>
+</div>
+
+<script>
+const DUR = 30;
+const C = x => x < 0 ? 0 : x > 1 ? 1 : x, P = (t, a, b) => C((t - a) / (b - a)), L = (a, b, k) => a + (b - a) * k;
+const E = { o3: x => 1 - Math.pow(1 - x, 3), o5: x => 1 - Math.pow(1 - x, 5), io3: x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2,
+  back: x => { const c = 1.7; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); } };
+const $ = id => document.getElementById(id), S = (el, o) => Object.assign(el.style, o);
+const show = (el, v) => { el.style.opacity = v; el.style.display = v > 0 ? '' : 'none'; };
+const rise = (el, t, a, d = 50) => { const k = E.o5(P(t, a, a + .8)); S(el, { opacity: P(t, a, a + .3), transform: `translateY(${(1 - k) * d}px)`, filter: `blur(${(1 - k) * 8}px)` }); };
+const hash = (a, b) => { const x = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return x - Math.floor(x); };
+const BONE = '#f1efe9', OR = '#ff4d1a', DIM = '#191919';
+
+// "audio" determinista a 120 bpm (golpe cada 0,5 s)
+const kick = t => .5 + .5 * Math.exp(-7 * (t % .5));
+const level = (c, n, t) => C((.12 + .5 * Math.abs(Math.sin(c * .31 + t * 5.3)) + .38 * Math.abs(Math.sin(c * .13 - t * 3.1))) * kick(t) * (.45 + .55 * Math.sin(Math.PI * (c + .5) / n)));
+
+// ---------- matriz LED: ecualizador ⇄ palabras ----------
+const COLS = 96, ROWS = 30, PX = 18, PY = 18, X0 = (1920 - COLS * PX) / 2, Y0 = 270, MID = (ROWS - 1) / 2;
+const mx = $('mx').getContext('2d');
+const bmp = {};
+function bitmap(word) {
+  if (bmp[word]) return bmp[word];
+  const k = 10, cv = document.createElement('canvas'); cv.width = COLS * k; cv.height = ROWS * k; const g = cv.getContext('2d');
+  let fs = ROWS * k * .95; g.font = `800 ${fs}px "Bricolage Grotesque"`;
+  const w = g.measureText(word).width; if (w > COLS * k * .92) { fs *= COLS * k * .92 / w; g.font = `800 ${fs}px "Bricolage Grotesque"`; }
+  g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(word, COLS * k / 2, ROWS * k * .54);
+  const d = g.getImageData(0, 0, cv.width, cv.height).data, out = [];
+  for (let c = 0; c < COLS; c++) { out[c] = []; for (let r = 0; r < ROWS; r++) out[c][r] = d[((r * k + 5) * cv.width + c * k + 5) * 4 + 3] > 110; }
+  return bmp[word] = out;
+}
+// keyframes: {eq: ganancia} o {txt, col}
+const KF = [[0, { eq: .03 }], [.9, { eq: 1 }], [2.2, { txt: 'TU VOZ', col: BONE }], [4.3, { eq: 1 }], [4.9, { txt: 'MERECE', col: BONE }], [6.2, { txt: 'SONAR', col: OR }], [7.4, { eq: .03 }],
+  [23.6, { eq: .03 }], [24.0, { eq: 1 }], [25.0, { txt: 'FRECUENCIA', col: BONE, live: true }]];
+function cellState(st, c, r, t) {
+  if ('eq' in st) { const h = level(c, COLS, t) * st.eq * ROWS / 2 + .5; const on = Math.abs(r - MID) <= h; return on ? (Math.abs(Math.abs(r - MID) - h) < 1 && st.eq > .5 ? OR : BONE) : null; }
+  const on = bitmap(st.txt)[c][r]; if (!on) return null;
+  if (st.live) { const h = level(c, COLS, t) * ROWS * .28; return Math.abs(r - MID) <= h ? OR : st.col; }
+  return st.col;
+}
+function drawMatrix(t, alpha) {
+  mx.clearRect(0, 0, 1920, 1080); if (alpha <= 0) return;
+  mx.globalAlpha = alpha;
+  let i = 0; KF.forEach((k, j) => { if (t >= k[0]) i = j; });
+  const A = KF[Math.max(0, i - 1)][1], B = KF[i][1], tB = KF[i][0];
+  const eqBoth = 'eq' in A && 'eq' in B;
+  for (let c = 0; c < COLS; c++) {
+    const mc = eqBoth ? 1 : C((t - tB) / .7 * 1.6 - c / COLS * .6);
+    let st = mc >= .5 ? B : A;
+    if (eqBoth) st = { eq: L(A.eq, B.eq, E.io3(P(t, tB, tB + .6))) };
+    const scan = !eqBoth && mc > .44 && mc < .56;
+    for (let r = 0; r < ROWS; r++) {
+      const col = scan ? (hash(c, r + Math.floor(t * 20)) > .5 ? OR : null) : cellState(st, c, r, t);
+      mx.fillStyle = col || DIM; mx.fillRect(X0 + c * PX, Y0 + r * PY, PX - 4, PY - 5);
+    }
+  }
+  mx.globalAlpha = 1;
+}
+
+// ---------- escena 2: palabras cortadas en franjas ----------
+const W2 = [['GRABA.', 8.3, '01 / graba desde el teléfono', '#0a0a0a', BONE], ['EDITA.', 9.6, '02 / la ia corta silencios y muletillas', '#0a0a0a', BONE], ['PUBLICA.', 10.9, '03 / en todas las plataformas a la vez', OR, '#0a0a0a']];
+const NS = 9;
+for (let s = 0; s < NS; s++) $('w2').insertAdjacentHTML('beforeend', `<div class="sl d" style="clip-path:inset(${s * 100 / NS}% 0 ${100 - (s + 1) * 100 / NS}% 0)"></div>`);
+
+// ---------- escena 3: pista de audio ----------
+const NB = 190; for (let k = 0; k < NB; k++) { const a = .15 + .85 * Math.pow(Math.abs(Math.sin(k * .37) * Math.sin(k * .09 + 1)), .7) * (hash(k, 9) * .5 + .5); $('wav').insertAdjacentHTML('beforeend', `<i style="height:${a * 200}px"></i>`); }
+const CUTS = [[62, 76, 14.0, 14.9, 'cutA'], [118, 140, 15.6, 16.5, 'cutB']];
+const ring = $('ring').getContext('2d');
+
+function render(t) {
+  $('hudB').textContent = '00:' + String(Math.floor(t)).padStart(2, '0') + '.' + Math.floor(t * 10) % 10;
+  $('hudBR').textContent = '−' + (6 + Math.round(10 * (1 - kick(t)))) + ' db';
+  $('rec').style.opacity = Math.floor(t * 2) % 2 ? .25 : 1;
+  const orBg = t >= 10.9 && t < 12.4;
+  $('hud').style.color = orBg ? '#0a0a0a' : BONE;
+
+  // 1 y 5: matriz
+  const mA = t < 8.2 ? 1 - P(t, 7.9, 8.2) : t >= 23.5 ? P(t, 23.5, 23.8) : 0;
+  drawMatrix(t, mA);
+  $('stage').style.background = orBg ? OR : '#0a0a0a';
+
+  // 2
+  const on2 = t >= 8.2 && t < 12.4; show($('s2'), on2 ? 1 : 0);
+  if (on2) {
+    let wi = 0; W2.forEach((w, i) => { if (t >= w[1]) wi = i; });
+    const [word, tw, lab, , fg] = W2[wi], q = t - tw, amp = 220 * Math.exp(-6 * q) + 6 * Math.exp(-2 * q) * Math.sin(q * 40);
+    [...$('w2').children].forEach((sl, s) => { sl.textContent = word; S(sl, { color: fg, transform: `translateX(${(hash(s, wi) - .5) * 2 * amp}px) scaleX(${1 + .25 * Math.exp(-8 * q)})` }); });
+    $('w2').style.opacity = P(t, tw, tw + .05) * (t > 12.1 ? 1 - P(t, 12.1, 12.4) : 1);
+    $('lab2').textContent = lab; $('lab2').style.color = fg; $('lab2').style.opacity = P(t, tw + .25, tw + .5);
+  }
+
+  // 3 — editor: la playhead recorre y se borran tramos
+  const on3 = t >= 12.4 && t < 18.3; show($('s3'), on3 ? 1 : 0);
+  if (on3) {
+    $('s3').style.clipPath = `inset(0 0 0 ${(1 - E.io3(P(t, 12.4, 12.9))) * 100}%)`;
+    rise($('t3'), t, 12.7, 40); rise($('trk'), t, 12.9, 40);
+    const bars = $('wav').children;
+    for (let k = 0; k < NB; k++) { const cut = CUTS.find(c => k >= c[0] && k < c[1]); const b = bars[k];
+      if (cut) { const hl = P(t, cut[2] - .5, cut[2] - .3), gone = E.io3(P(t, cut[2], cut[3]));
+        S(b, { background: hl > 0 ? OR : BONE, width: (6 * (1 - gone)) + 'px', marginRight: (-4 * gone) + 'px', opacity: 1 - gone }); }
+      else { const pul = 1 + .08 * Math.sin(t * 9 + k); b.style.transform = `scaleY(${E.o3(P(t, 13.0 + k * .004, 13.4 + k * .004)) * pul})`; } }
+    const tr = $('trk').getBoundingClientRect, x = L(30, 1570, P(t, 13.3, 17.6)); $('ph').style.left = x + 'px';
+    CUTS.forEach(([a, , t0, t1, id], i) => { const el = $(id); S(el, { left: (160 + 30 + a * 10) + 'px', opacity: Math.min(P(t, t0 - .5, t0 - .3), 1 - P(t, t1, t1 + .3)), transform: `translateY(${(1 - E.back(P(t, t0 - .5, t0 - .1))) * 20}px)` }); });
+    $('saved').textContent = t < 14.9 ? '−0,0 s' : t < 16.5 ? '−0,8 s' : '−2,2 s'; rise($('saved'), t, 14.0, 30);
+    rise($('cap3'), t, 16.8, 30);
+  }
+
+  // 4 — ecualizador radial alrededor de la portada
+  const on4 = t >= 18.1 && t < 23.8; show($('s4'), on4 ? 1 : 0);
+  if (on4) {
+    $('s4').style.clipPath = `circle(${E.io3(P(t, 18.1, 18.7)) * 130}% at 50% 50%)`;
+    ring.clearRect(0, 0, 1920, 1080);
+    const grow = E.o3(P(t, 18.5, 19.5)), N = 120;
+    for (let k = 0; k < N; k++) {
+      const a = k / N * Math.PI * 2 - Math.PI / 2, lv = level(k % 60, 60, t) * grow, r0 = 170, r1 = r0 + 24 + lv * 150;
+      ring.strokeStyle = lv > .62 ? OR : BONE; ring.lineWidth = 7; ring.lineCap = 'round';
+      ring.beginPath(); ring.moveTo(960 + r0 * Math.cos(a), 540 + r0 * Math.sin(a)); ring.lineTo(960 + r1 * Math.cos(a), 540 + r1 * Math.sin(a)); ring.stroke();
+    }
+    const cs = E.back(P(t, 18.6, 19.3)) * (1 + .05 * (kick(t) - .5)); S($('cover'), { transform: `scale(${cs}) rotate(${(1 - P(t, 18.6, 19.3)) * -20}deg)` });
+    rise($('l4'), t, 19.6, 40); rise($('r4'), t, 20.3, 40);
+    $('s4').style.opacity = 1 - P(t, 23.3, 23.7);
+  }
+
+  // 5 — logo en la matriz
+  const on5 = t >= 25.6; show($('s5'), on5 ? 1 : 0);
+  if (on5) { rise($('tag5'), t, 26.0, 30); rise($('url5'), t, 26.5, 20); }
+}
+
+const stage = $('stage');
+function fit() { stage.style.transform = `translate(-50%,-50%) scale(${Math.min(innerWidth / 1920, innerHeight / 1080)})`; }
+addEventListener('resize', fit); fit();
+document.fonts.load('800 100px "Bricolage Grotesque"').then(() => document.fonts.ready).then(() => {
+  const fixed = new URLSearchParams(location.search).get('t');
+  if (fixed !== null) render(+fixed);
+  else if (matchMedia('(prefers-reduced-motion: reduce)').matches) render(29);
+  else { const t0 = performance.now(); (function tick(now) { render(((now - t0) / 1000) % DUR); requestAnimationFrame(tick); })(t0); }
+});
+</script>
+</body>
+</html>

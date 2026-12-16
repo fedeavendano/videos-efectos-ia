@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Muro de galería infinito en 3D</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@1,9..144,400&family=Inter:wght@500&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#efe7da;--ink:#2a1d14}
+  *{box-sizing:border-box;margin:0}
+  html,body{height:100%;overflow:hidden}
+  body{background:var(--bg);color:var(--ink);font:500 13px/1.4 Inter,system-ui,sans-serif}
+  .stage{position:fixed;inset:0;perspective:1400px;overflow:hidden}
+  /* el plano inclinado: girado en X y Z para que las columnas corran en diagonal */
+  .wall{position:absolute;left:50%;top:50%;width:170vmax;height:170vmax;display:flex;gap:18px;justify-content:center;
+        transform:translate(-50%,-50%) rotateX(38deg) rotateZ(-28deg);transform-style:preserve-3d}
+  .col{display:flex;flex-direction:column;gap:18px;flex:none;width:clamp(150px,13vmax,230px);animation:up var(--d) linear infinite;will-change:transform}
+  .col.down{animation-name:down}
+  .col img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:12px;display:block;box-shadow:0 20px 40px -18px #2a1d1466;filter:sepia(.18) saturate(1.05)}
+  .col img:nth-child(3n){aspect-ratio:1}
+  @keyframes up{to{transform:translateY(-50%)}}
+  @keyframes down{from{transform:translateY(-50%)}to{transform:translateY(0)}}
+  /* viñeta del color del fondo */
+  .veil{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse 60% 55% at 50% 50%,transparent 30%,#efe7dacc 72%,var(--bg) 100%)}
+  .title{position:fixed;inset:0;display:grid;place-items:center;text-align:center;pointer-events:none}
+  .title h1{font:italic 400 clamp(44px,8vw,120px)/.95 Fraunces,serif;letter-spacing:-.02em;text-shadow:0 2px 30px #efe7da}
+  .title p{margin-top:16px;letter-spacing:.18em;text-transform:uppercase;font-size:12px;text-shadow:0 0 14px var(--bg)}
+  .title .card{padding:34px 44px;border-radius:24px;background:#efe7da9e;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+  .stage:hover .col{animation-play-state:paused}
+  @media (prefers-reduced-motion:reduce){.col{animation:none}}
+</style>
+</head>
+<body>
+<div class="stage" id="stage" aria-hidden="true"><div class="wall" id="wall"></div></div>
+<div class="veil"></div>
+<div class="title"><div class="card"><h1>Cuaderno<br>de viaje</h1><p>26 lugares · 2026</p></div></div>
+<script>
+const N = 26, COLS = 9, PER = 7;
+const wall = document.getElementById('wall');
+for (let c = 0; c < COLS; c++) {
+  const col = document.createElement('div');
+  col.className = 'col' + (c % 2 ? ' down' : '');
+  col.style.setProperty('--d', 60 + (c * 7) % 25 + 's');           // velocidades distintas por columna
+  const imgs = Array.from({ length: PER }, (_, k) => `fotos/${String((c * 5 + k * 3) % N + 1).padStart(2, '0')}.jpg`);
+  // dos copias seguidas: al llegar a −50% la columna está igual que al inicio, el bucle no se nota
+  col.innerHTML = [...imgs, ...imgs].map(s => `<img src="${s}" alt="" loading="eager" decoding="async">`).join('');
+  wall.appendChild(col);
+}
+</script>
+</body>
+</html>

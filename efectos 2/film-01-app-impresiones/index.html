@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lumen — film de lanzamiento (app de impresiones)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html,body { width:100%; height:100%; background:#000; overflow:hidden; }
+  .stage { position:absolute; left:50%; top:50%; width:1920px; height:1080px; transform-origin:center; overflow:hidden;
+           font-family:"Inter Tight",system-ui,sans-serif; color:#111; background:#eeeeea; }
+  .layer { position:absolute; inset:0; }
+  img { display:block; }
+  .cover { width:100%; height:100%; object-fit:cover; }
+
+  /* Escena 1-2: píldora → ventana → pantalla completa */
+  #pill { position:absolute; left:50%; top:50%; width:96px; height:44px; margin:-22px 0 0 -48px; background:#111; border-radius:22px; }
+  #win { position:absolute; left:50%; top:50%; overflow:hidden; background:#111; box-shadow:0 40px 90px rgba(0,0,0,.25); }
+  #win img { position:absolute; inset:0; }
+  #search { position:absolute; left:50%; top:880px; width:780px; height:88px; margin-left:-390px; border-radius:44px;
+            background:rgba(20,24,20,.38); backdrop-filter:blur(18px) saturate(1.4); border:1px solid rgba(255,255,255,.35);
+            box-shadow:0 20px 60px rgba(0,0,0,.18); display:flex; align-items:center; gap:18px; padding:0 34px; color:#fff; font-size:30px; font-weight:500; }
+  #search svg { flex:none; opacity:.9; }
+  .caret { display:inline-block; width:3px; height:34px; background:#fff; vertical-align:-6px; margin-left:3px; }
+
+  /* Escena 3: orbe */
+  #orb { position:absolute; left:50%; top:50%; width:520px; height:520px; margin:-260px 0 0 -260px; border-radius:50%; overflow:hidden;
+         box-shadow:0 0 0 2px rgba(255,255,255,.55), 0 0 80px rgba(255,236,190,.55), 0 40px 100px rgba(0,0,0,.35); }
+  #orb::after { content:""; position:absolute; inset:0; border-radius:50%;
+         background:radial-gradient(circle at 32% 26%, rgba(255,255,255,.55), rgba(255,255,255,0) 38%), radial-gradient(circle at 70% 85%, rgba(0,0,0,.35), rgba(0,0,0,0) 55%); }
+  #orbTxt { position:absolute; left:0; right:0; top:860px; text-align:center; color:#fff; font-size:46px; font-weight:600; letter-spacing:-.02em; text-shadow:0 4px 30px rgba(0,0,0,.4); }
+
+  /* Escena 4: teléfono + navegador sobre ondas */
+  #s4 { background:#ebebfa; }
+  #waves { position:absolute; inset:0; }
+  .phone { position:absolute; width:380px; height:790px; border-radius:62px; background:#0b0b0d; padding:12px; box-shadow:0 50px 100px rgba(40,40,90,.3); }
+  .phone .scr { position:relative; width:100%; height:100%; border-radius:50px; overflow:hidden; }
+  .phone .island { position:absolute; left:50%; top:14px; width:112px; height:32px; margin-left:-56px; border-radius:18px; background:#000; z-index:3; }
+  .lock-date { position:absolute; top:78px; left:0; right:0; text-align:center; color:rgba(255,255,255,.85); font-size:19px; font-weight:600; }
+  .lock-time { position:absolute; top:96px; left:0; right:0; text-align:center; color:rgba(255,255,255,.9); font-size:112px; font-weight:700; letter-spacing:-.04em; }
+  .music { position:absolute; left:16px; right:16px; bottom:56px; height:96px; border-radius:30px; background:rgba(255,255,255,.18); backdrop-filter:blur(14px);
+           border:1px solid rgba(255,255,255,.3); color:#fff; padding:18px 22px; font-size:16px; }
+  .music b { display:block; font-size:17px; }
+  .music .bar { position:absolute; left:22px; right:22px; bottom:18px; height:4px; border-radius:2px; background:rgba(255,255,255,.3); }
+  .music .bar i { display:block; height:100%; width:40%; border-radius:2px; background:#fff; }
+  .browser { position:absolute; background:#fafaf8; border-radius:22px; overflow:hidden; box-shadow:0 50px 110px rgba(40,40,90,.28); }
+  .bbar { height:54px; display:flex; align-items:center; gap:10px; padding:0 22px; border-bottom:1px solid #ecebe6; font-size:16px; color:#666; }
+  .dot { width:13px; height:13px; border-radius:50%; }
+  .tab { margin-left:24px; padding:7px 16px; border-radius:10px; background:#efeee9; color:#222; font-weight:600; }
+  #drop { position:absolute; left:50%; top:52%; width:360px; height:250px; margin:-125px 0 0 -180px; border:2px dashed #c9c8c2; border-radius:20px;
+          display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px; color:#8b8a84; font-size:20px; font-weight:500; }
+  #fly { position:absolute; width:150px; height:200px; border-radius:16px; overflow:hidden; box-shadow:0 20px 50px rgba(0,0,0,.3); }
+
+  /* Escena 5: página de producto */
+  #shop { position:absolute; left:160px; top:100px; width:1600px; height:880px; }
+  #shop .page { position:absolute; top:54px; left:0; right:0; bottom:0; display:flex; gap:70px; padding:56px 70px; }
+  .preview { flex:none; width:720px; height:100%; border-radius:26px; background:#eeece6; display:flex; align-items:center; justify-content:center; }
+  .frame { position:relative; padding:22px; background:#c49a6c; box-shadow:0 26px 50px rgba(0,0,0,.25); transition:background .45s; }
+  .frame .mat { background:#f6f4ee; padding:34px; }
+  .frame img { width:240px; height:320px; object-fit:cover; }
+  .info h1 { font-size:76px; font-weight:800; letter-spacing:-.04em; margin-top:20px; }
+  .info p.d { margin-top:14px; color:#77766f; font-size:21px; line-height:1.5; max-width:560px; }
+  .lbl { margin-top:40px; font-size:18px; font-weight:600; color:#333; }
+  .sw { display:flex; gap:18px; margin-top:14px; }
+  .sw span { width:46px; height:46px; border-radius:50%; border:2px solid transparent; box-shadow:inset 0 0 0 4px #fafaf8; }
+  .seg { position:relative; display:flex; margin-top:14px; width:620px; height:62px; border-radius:16px; background:#efeee9; padding:6px; }
+  .seg i { position:absolute; top:6px; bottom:6px; width:202px; border-radius:12px; background:#fff; box-shadow:0 4px 14px rgba(0,0,0,.08); }
+  .seg span { position:relative; flex:1; text-align:center; line-height:50px; font-size:19px; font-weight:600; color:#555; }
+  .price { margin-top:38px; font-size:46px; font-weight:800; letter-spacing:-.02em; }
+  #buy { position:relative; margin-top:26px; width:620px; height:84px; border-radius:42px; background:#111; color:#fff; overflow:hidden;
+         display:flex; align-items:center; justify-content:center; font-size:24px; font-weight:600; }
+  #buy .fill { position:absolute; left:0; top:0; bottom:0; background:#2c2c2c; }
+  #buy .t { position:relative; display:flex; width:100%; padding:0 40px; justify-content:space-between; }
+
+  /* Escena 6: pared */
+  #s6 { background:#e5e3de; }
+  .leaf { position:absolute; background:rgba(40,40,30,.16); filter:blur(26px); border-radius:50%; }
+  #wallFrame { position:absolute; left:50%; top:50%; padding:26px; background:#141414; box-shadow:0 50px 70px rgba(0,0,0,.28), 0 10px 20px rgba(0,0,0,.2); }
+  #wallFrame .mat { background:#f7f5ef; padding:52px; }
+  #wallFrame img { width:330px; height:440px; object-fit:cover; }
+  #cap { position:absolute; left:110px; bottom:90px; font-size:24px; color:#5b5a55; font-weight:500; }
+
+  /* Escena 7: marca */
+  #brand { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; background:#eeeeea; }
+  #word { font-size:250px; font-weight:800; letter-spacing:-.06em; display:flex; overflow:hidden; padding:0 20px 20px; }
+  #word span { display:inline-block; }
+  #tag { margin-top:4px; font-size:36px; color:#6d6c66; font-weight:500; }
+
+  /* Cursor */
+  #cursor { position:absolute; left:0; top:0; width:34px; height:34px; z-index:50; pointer-events:none; }
+  #ripple { position:absolute; width:70px; height:70px; margin:-35px 0 0 -35px; border-radius:50%; border:3px solid rgba(17,17,17,.5); z-index:49; opacity:0; }
+</style>
+</head>
+<body>
+<div class="stage" id="stage">
+
+  <!-- Escena 4 (fondo con ondas) -->
+  <div class="layer" id="s4">
+    <svg id="waves" viewBox="0 0 1920 1080" preserveAspectRatio="none">
+      <defs><linearGradient id="wg" x1="0" x2="1"><stop offset="0" stop-color="#2f5bff" stop-opacity="0"/><stop offset=".45" stop-color="#2f5bff" stop-opacity=".85"/><stop offset="1" stop-color="#9db4ff" stop-opacity=".2"/></linearGradient></defs>
+      <g id="wv"></g>
+    </svg>
+    <div class="phone" id="phone"><div class="scr"><div class="island"></div>
+      <img class="cover" src="fotos/print.jpg" alt="">
+      <div class="lock-date">viernes, 25 de septiembre</div><div class="lock-time">9:41</div>
+      <div class="music"><b>Estudio nocturno 04</b>colección lumen<div class="bar"><i></i></div></div>
+    </div></div>
+    <div class="browser" id="browser" style="left:760px;top:250px;width:980px;height:600px">
+      <div class="bbar"><span class="dot" style="background:#ff5f57"></span><span class="dot" style="background:#febc2e"></span><span class="dot" style="background:#28c840"></span><span class="tab">lumen · revelar</span></div>
+      <div id="drop"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 16l5-5 4 4 3-3 6 6"/><circle cx="15.5" cy="9" r="1.6"/></svg>Suelta tu foto aquí</div>
+    </div>
+    <div id="fly"><img class="cover" src="fotos/print.jpg" alt=""></div>
+  </div>
+
+  <!-- Escena 5: tienda -->
+  <div class="layer" id="s5">
+    <div class="browser" id="shop">
+      <div class="bbar"><span class="dot" style="background:#ff5f57"></span><span class="dot" style="background:#febc2e"></span><span class="dot" style="background:#28c840"></span><span class="tab">lumen · revelar</span></div>
+      <div class="page">
+        <div class="preview"><div class="frame" id="frame"><div class="mat"><img src="fotos/print.jpg" alt=""></div></div></div>
+        <div class="info">
+          <h1>la impresión</h1>
+          <p class="d">Pigmento de archivo sobre papel de algodón. Enmarcada a mano, lista para colgar.</p>
+          <div class="lbl">marco</div>
+          <div class="sw"><span id="sw0" style="background:#c49a6c"></span><span id="sw1" style="background:#151515"></span><span id="sw2" style="background:#f3f1ea"></span></div>
+          <div class="lbl">tamaño</div>
+          <div class="seg"><i id="segHi"></i><span>30×40</span><span>50×70</span><span>70×100</span></div>
+          <div class="price" id="price">$89</div>
+          <div id="buy"><div class="fill" id="buyFill"></div><div class="t" id="buyTxt"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Escena 6: pared -->
+  <div class="layer" id="s6">
+    <div class="leaf" style="left:1180px;top:80px;width:520px;height:160px;transform:rotate(-28deg)"></div>
+    <div class="leaf" style="left:1320px;top:300px;width:460px;height:130px;transform:rotate(-42deg)"></div>
+    <div class="leaf" style="left:1050px;top:520px;width:560px;height:150px;transform:rotate(-18deg)"></div>
+    <div class="leaf" style="left:1400px;top:700px;width:420px;height:120px;transform:rotate(-50deg)"></div>
+    <div id="wallFrame"><div class="mat"><img src="fotos/print.jpg" alt=""></div></div>
+    <div id="cap">Enmarcada a mano · en tu puerta en 48 h</div>
+  </div>
+
+  <!-- Escenas 1-3 -->
+  <div class="layer" id="s1">
+    <div id="pill"></div>
+    <div id="win"><img class="cover" id="imgP" src="fotos/paisaje.jpg" alt=""><img class="cover" id="imgA" src="fotos/abre.jpg" alt=""></div>
+    <div id="search"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span id="q"></span><span class="caret" id="caret"></span></div>
+    <div id="orb"><img class="cover" src="fotos/orbe.jpg" alt=""></div>
+    <div id="orbTxt">Elige la foto que quieres conservar.</div>
+  </div>
+
+  <!-- Escena 7 -->
+  <div class="layer" id="brand"><div id="word"></div><div id="tag">Tus fotos, en tu pared.</div></div>
+
+  <div id="ripple"></div>
+  <svg id="cursor" viewBox="0 0 24 24"><path d="M4 2l16 9.5-7 1.6-3.8 6.4z" fill="#111" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/></svg>
+</div>
+
+<script>
+// ===== utilidades de tiempo =====
+const DUR = 30;
+const C = x => x < 0 ? 0 : x > 1 ? 1 : x;
+const P = (t, a, b) => C((t - a) / (b - a));
+const L = (a, b, k) => a + (b - a) * k;
+const E = {
+  o3: x => 1 - Math.pow(1 - x, 3),
+  o5: x => 1 - Math.pow(1 - x, 5),
+  io3: x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2,
+  back: x => { const c = 1.7; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); }
+};
+const W = (t, a, b, f = .4) => Math.min(P(t, a, a + f), 1 - P(t, b - f, b)); // visible entre a y b
+const $ = id => document.getElementById(id);
+const S = (el, o) => Object.assign(el.style, o);
+function track(keys, t) { // [[t,x,y],...] con ease in-out entre puntos
+  if (t <= keys[0][0]) return [keys[0][1], keys[0][2]];
+  for (let i = 0; i < keys.length - 1; i++) { const a = keys[i], b = keys[i + 1];
+    if (t <= b[0]) { const k = E.io3(P(t, a[0], b[0])); return [L(a[1], b[1], k), L(a[2], b[2], k)]; } }
+  const z = keys[keys.length - 1]; return [z[1], z[2]];
+}
+
+// ===== construcción =====
+const wv = $('wv');
+for (let i = 0; i < 9; i++) {
+  const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  p.setAttribute('fill', 'none'); p.setAttribute('stroke', 'url(#wg)');
+  p.setAttribute('stroke-width', 26 - i * 2); p.setAttribute('stroke-linecap', 'round');
+  p.dataset.i = i; wv.appendChild(p);
+}
+'lumen.'.split('').forEach(c => { const s = document.createElement('span'); s.textContent = c; $('word').appendChild(s); });
+const QUERY = 'atardecer sobre la montaña';
+
+// Cursor: [tiempo, x, y]
+const CUR = [[0, 1500, 1150], [.7, 1500, 1150], [1.4, 980, 560], [2.6, 1160, 760], [13.8, 1700, 1150],
+  [14.6, 1500, 900], [15.4, 1085, 495], [16.2, 1085, 495], [16.9, 1610, 608], [17.6, 1610, 608], [18.3, 1420, 885], [19.2, 1400, 900], [21.0, 1700, 1150]];
+const CLICKS = [1.5, 15.6, 17.2, 18.8];
+
+// ===== render(t) =====
+function render(t) {
+  // --- escena 1-3 (píldora, ventana, paisaje, orbe) ---
+  const s1 = 1 - P(t, 9.4, 10.0);
+  $('s1').style.opacity = s1; $('s1').style.display = s1 > 0 ? '' : 'none';
+  const st = $('stage'); st.style.background = '#eeeeea';
+
+  const pillIn = E.back(P(t, .2, .7)), squish = 1 - .12 * Math.sin(Math.PI * P(t, 1.45, 1.65));
+  S($('pill'), { transform: `scale(${pillIn * squish})`, opacity: 1 - P(t, 1.6, 1.75) });
+
+  // ventana: píldora → cuadrado 560 → pantalla completa
+  const g1 = E.io3(P(t, 1.6, 2.6)), g2 = E.io3(P(t, 2.9, 3.8));
+  let w = L(96, 560, g1), h = L(44, 560, g1), r = L(22, 30, g1);
+  w = L(w, 1920, g2); h = L(h, 1080, g2); r = L(r, 0, g2);
+  S($('win'), { width: w + 'px', height: h + 'px', marginLeft: -w / 2 + 'px', marginTop: -h / 2 + 'px', borderRadius: r + 'px',
+    opacity: t < 1.6 ? 0 : 1, filter: `blur(${6 * P(t, 7.0, 8.2)}px) brightness(${1 - .25 * P(t, 7.0, 8.2)})` });
+  const thru = E.io3(P(t, 3.3, 4.3)); // "entrar por la puerta"
+  S($('imgA'), { transform: `scale(${L(1.25, 1.02, E.o3(P(t, 1.6, 3.3))) * L(1, 3, thru)})`, opacity: 1 - thru });
+  S($('imgP'), { transform: `scale(${L(1.18, 1.0, E.o3(P(t, 3.3, 9.0)))})` });
+
+  const sIn = E.o5(P(t, 4.3, 5.0)), sOut = P(t, 6.8, 7.2);
+  S($('search'), { opacity: sIn * (1 - sOut), transform: `translateY(${(1 - sIn) * 60}px)` });
+  const n = Math.round(QUERY.length * P(t, 5.0, 6.4));
+  $('q').textContent = QUERY.slice(0, n);
+  $('caret').style.opacity = (Math.floor(t * 2.4) % 2 || (t > 5 && t < 6.4)) ? 1 : 0;
+
+  const oIn = E.back(P(t, 7.3, 8.1)), oOut = E.io3(P(t, 9.0, 9.8));
+  S($('orb'), { opacity: P(t, 7.3, 7.5), transform: `translate(${-100 * oOut}px,${-40 * oOut}px) scale(${oIn * L(1, .55, oOut)})` });
+  $('orb').firstElementChild.style.transform = `scale(${L(1.3, 1, E.o3(P(t, 7.3, 9.5)))})`;
+  S($('orbTxt'), { opacity: W(t, 7.9, 9.3, .4), transform: `translateY(${(1 - E.o3(P(t, 7.9, 8.5))) * 24}px)` });
+
+  // --- escena 4: teléfono + navegador ---
+  const s4 = W(t, 9.4, 14.6, .5);
+  $('s4').style.opacity = s4; $('s4').style.display = s4 > 0 ? '' : 'none';
+  if (s4 > 0) {
+    [...wv.children].forEach(p => { const i = +p.dataset.i, ph = t * .55 + i * .35;
+      const y0 = 900 + i * 22 + Math.sin(ph) * 30, y1 = 260 + i * 30 + Math.cos(ph * .8) * 40;
+      p.setAttribute('d', `M-100 ${y0} C 500 ${y0 - 60 + Math.sin(ph) * 50}, 1100 ${y1 + 260}, 2020 ${y1}`);
+      p.setAttribute('opacity', .25 + .07 * (8 - i)); });
+    const up = E.o5(P(t, 9.6, 10.6)), left = E.io3(P(t, 11.4, 12.3));
+    S($('phone'), { left: L(770, 330, left) + 'px', top: L(1100, 145, up) + 'px', transform: `rotate(${L(4, 0, up)}deg)` });
+    const bIn = E.o5(P(t, 11.6, 12.5));
+    S($('browser'), { opacity: bIn, transform: `translateX(${(1 - bIn) * 160}px)` });
+    const fk = E.io3(P(t, 12.5, 13.4));
+    const fx = L(445, 1160, fk), fy = L(380, 455, fk) - Math.sin(Math.PI * fk) * 120;
+    S($('fly'), { left: fx + 'px', top: fy + 'px', opacity: P(t, 12.4, 12.55), transform: `rotate(${L(0, -6, fk)}deg) scale(${L(1, .9, fk)})` });
+    const hot = P(t, 13.0, 13.4);
+    S($('drop'), { borderColor: hot ? `rgba(47,91,255,${.3 + .7 * hot})` : '#c9c8c2', background: `rgba(47,91,255,${.06 * hot})`, color: hot > .5 ? '#2f5bff' : '#8b8a84' });
+  }
+
+  // --- escena 5: tienda ---
+  const s5 = W(t, 14.0, 21.6, .6);
+  $('s5').style.opacity = s5; $('s5').style.display = s5 > 0 ? '' : 'none';
+  if (t > 13.5 && t < 22) {
+    st.style.background = t < 21.6 ? '#ebebfa' : '#e5e3de';
+    const zin = E.o5(P(t, 14.0, 14.9));
+    S($('shop'), { transform: `scale(${L(.85, 1, zin)})` });
+    const black = P(t, 15.6, 15.7) > 0;
+    $('frame').style.background = black ? '#151515' : '#c49a6c';
+    ['sw0', 'sw1', 'sw2'].forEach((id, i) => $(id).style.borderColor = (black ? i === 1 : i === 0) ? '#111' : 'transparent');
+    const segK = E.io3(P(t, 17.2, 17.6));
+    $('segHi').style.left = L(6 + 206, 6 + 412, segK) + 'px';
+    $('frame').style.transform = `scale(${L(1, 1.16, segK)})`;
+    $('price').textContent = '$' + Math.round(L(89, 129, E.o3(P(t, 17.2, 17.9))));
+    const pr = P(t, 19.0, 20.8), done = t > 20.9;
+    $('buyFill').style.width = (pr * 100) + '%';
+    $('buyTxt').innerHTML = t < 18.95 ? '<span style="margin:auto">Ordenar impresión</span>'
+      : done ? '<span style="margin:auto">✓ ¡Lista! Va en camino</span>'
+      : `<span>⎙ Imprimiendo</span><span>${Math.round(pr * 100)}%</span>`;
+    $('buy').style.transform = `scale(${1 - .04 * Math.sin(Math.PI * P(t, 18.8, 19.05))})`;
+  }
+
+  // --- escena 6: pared ---
+  const s6 = W(t, 21.3, 26.4, .5);
+  $('s6').style.opacity = s6; $('s6').style.display = s6 > 0 ? '' : 'none';
+  if (s6 > 0) {
+    const drop = E.back(P(t, 21.6, 22.5)), push = L(1, 1.09, E.io3(P(t, 22, 26.4)));
+    S($('wallFrame'), { transform: `translate(-50%,-50%) translateY(${(1 - drop) * -90}px) scale(${push})`, opacity: P(t, 21.6, 21.9) });
+    document.querySelectorAll('.leaf').forEach((l, i) => l.style.translate = `${Math.sin(t * .8 + i) * 14}px ${Math.cos(t * .6 + i) * 10}px`);
+    S($('cap'), { opacity: W(t, 22.6, 26.2, .4), transform: `translateY(${(1 - E.o3(P(t, 22.6, 23.2))) * 20}px)` });
+  }
+
+  // --- escena 7: marca ---
+  const s7 = W(t, 26.2, 30.01, .4);
+  $('brand').style.opacity = s7; $('brand').style.display = s7 > 0 ? '' : 'none';
+  if (s7 > 0) {
+    [...$('word').children].forEach((s, i) => { const k = E.o5(P(t, 26.4 + i * .07, 27.2 + i * .07)); s.style.transform = `translateY(${(1 - k) * 110}%)`; });
+    S($('tag'), { opacity: P(t, 27.3, 27.9), transform: `translateY(${(1 - E.o3(P(t, 27.3, 27.9))) * 16}px)` });
+  }
+
+  // --- cursor ---
+  const [cx, cy] = track(CUR, t);
+  const press = CLICKS.reduce((m, c) => Math.max(m, 1 - Math.abs(t - c) / .12), 0);
+  S($('cursor'), { transform: `translate(${cx}px,${cy}px) scale(${1 - .18 * C(press)})`, opacity: (t < 2.8 || (t > 13.8 && t < 20.8)) ? 1 : 0 });
+  const lastC = CLICKS.filter(c => c <= t).pop(), rk = lastC !== undefined ? P(t, lastC, lastC + .5) : 1;
+  S($('ripple'), { left: cx + 6 + 'px', top: cy + 6 + 'px', opacity: rk < 1 ? (1 - rk) * .8 : 0, transform: `scale(${.3 + rk})` });
+}
+
+// ===== bucle =====
+const stage = $('stage');
+function fit() { stage.style.transform = `translate(-50%,-50%) scale(${Math.min(innerWidth / 1920, innerHeight / 1080)})`; }
+addEventListener('resize', fit); fit();
+const fixed = new URLSearchParams(location.search).get('t');
+if (fixed !== null) render(+fixed);
+else if (matchMedia('(prefers-reduced-motion: reduce)').matches) render(18);
+else { const t0 = performance.now(); (function tick(now) { render(((now - t0) / 1000) % DUR); requestAnimationFrame(tick); })(t0); }
+</script>
+</body>
+</html>

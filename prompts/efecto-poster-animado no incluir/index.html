@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Recursos IA — póster animado</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,700;0,800;0,900;1,800;1,900&family=DM+Sans:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#030502;--lime:#c8ff40;--white:#f6f8f2;--mute:#9aa596;--card:#0a0f08}
+  html,body{margin:0;height:100%;background:#000;overflow:hidden}
+  body{display:grid;place-items:center}
+  #frame{width:1080px;height:1350px;position:relative;overflow:hidden;background:var(--bg);transform-origin:center;flex:none}
+  .L{position:absolute;inset:0;transform-origin:540px 675px;will-change:transform}
+  .abs{position:absolute}
+  /* fondo */
+  #grid{background-image:radial-gradient(#c8ff4022 1.4px,transparent 1.6px);background-size:28px 28px;-webkit-mask:radial-gradient(70% 60% at 50% 55%,#000 30%,transparent 100%);mask:radial-gradient(70% 60% at 50% 55%,#000 30%,transparent 100%)}
+  #glow{background:radial-gradient(45% 30% at 50% 58%,#c8ff4030,transparent 70%),radial-gradient(60% 25% at 50% 102%,#c8ff4040,transparent 70%)}
+  /* cabecera */
+  #hdr{left:44px;right:44px;top:40px;height:96px;display:flex;align-items:center;gap:16px}
+  #hdr img{width:84px;height:84px;border-radius:50%;box-shadow:0 0 24px #c8ff4060}
+  .brand{font:900 italic 44px/1 Montserrat,sans-serif;color:var(--white);letter-spacing:-.01em;display:flex;align-items:center;gap:10px}
+  .brand i{font-style:inherit;background:var(--lime);color:#050805;padding:2px 10px 4px;border-radius:8px}
+  .pill{margin-left:auto;background:var(--lime);color:#050805;font:700 30px/1 'DM Sans',sans-serif;padding:22px 30px;border-radius:18px}
+  #rule{left:0;right:0;top:160px;height:1px;background:#ffffff14}
+  /* titular */
+  #label{top:262px;left:0;right:0;text-align:center;font:400 30px/1 'Space Mono',monospace;letter-spacing:.32em;color:var(--lime)}
+  .h{left:0;right:0;text-align:center;font:900 italic 150px/1 Montserrat,sans-serif;color:var(--white);letter-spacing:-.01em;text-shadow:0 0 60px #c8ff4018}
+  #h1{top:300px} #h2{top:446px}
+  .ch{display:inline-block;will-change:transform}
+  #bar{left:46px;right:46px;top:612px;height:150px}
+  #barbg{position:absolute;inset:0;background:var(--lime);transform:skewX(-10deg) rotate(-2.2deg);border-radius:16px;box-shadow:0 0 70px #c8ff4070;transform-origin:left center}
+  #h3{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:900 italic 94px/1 Montserrat,sans-serif;color:#060906;letter-spacing:-.01em;transform:rotate(-2.2deg)}
+  /* tarjeta precio */
+  #card{left:96px;right:96px;top:812px;height:250px;border-radius:34px;background:linear-gradient(180deg,#0d140b,#070a06);border:2px solid #c8ff4055;box-shadow:0 0 0 1px #00000080 inset,0 30px 80px -30px #c8ff4050;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+  #card .k{font:800 26px/1 Montserrat,sans-serif;letter-spacing:.06em;color:#d8dccf}
+  #price{font:900 150px/1 Montserrat,sans-serif;color:var(--white);letter-spacing:-.02em;display:flex;align-items:baseline;gap:16px}
+  #price small{font:700 30px/1 'Space Mono',monospace;color:#c9cec1}
+  #card .sub{font:400 26px/1 'Space Mono',monospace;color:var(--mute)}
+  /* CTA */
+  #cta{left:96px;right:96px;top:1104px;height:116px;border-radius:30px;background:var(--lime);color:#050805;display:flex;align-items:center;justify-content:center;gap:22px;font:900 italic 46px/1 Montserrat,sans-serif;overflow:hidden;box-shadow:0 0 60px #c8ff4066}
+  #shine{position:absolute;top:-20%;bottom:-20%;width:140px;background:linear-gradient(90deg,transparent,#ffffffcc,transparent);transform:skewX(-20deg)}
+  #foot{left:0;right:0;top:1254px;text-align:center;font:500 26px/1.35 'DM Sans',sans-serif;color:#cfd5c9}
+  #foot b{color:var(--lime);font-weight:700}
+  /* grano + viñeta */
+  #grain{position:absolute;inset:0;mix-blend-mode:overlay;opacity:.16;pointer-events:none}
+  #vig{position:absolute;inset:0;background:radial-gradient(120% 90% at 50% 50%,transparent 55%,#000c 100%);pointer-events:none}
+  #black{position:absolute;inset:0;background:#000;pointer-events:none}
+</style>
+</head>
+<body>
+<div id="frame" role="img" aria-label="Recursos IA — Oferta exclusiva de lanzamiento, acceso de por vida $14.99 USD">
+  <div class="L" id="Lbg"><div class="L" id="glow"></div><div class="L" id="grid"></div></div>
+  <div class="L" id="Lhdr">
+    <div class="abs" id="hdr"><img src="insignia-recursos-ia.png" alt=""><div class="brand">Recursos <i>IA</i></div><div class="pill">Reservar plaza</div></div>
+    <div class="abs" id="rule"></div>
+  </div>
+  <div class="L" id="Llabel"><div class="abs" id="label">OFERTA EXCLUSIVA</div></div>
+  <div class="L" id="Lh"><div class="abs h" id="h1">OFERTA</div><div class="abs h" id="h2">EXCLUSIVA</div></div>
+  <div class="L" id="Lbar"><div class="abs" id="bar"><div id="barbg"></div><div id="h3">DE LANZAMIENTO</div></div></div>
+  <div class="L" id="Lcard"><div class="abs" id="card"><div class="k">ACCESO DE POR VIDA</div><div id="price"><span id="num">$14.99</span><small>USD</small></div><div class="sub">pago único · sin mensualidades</div></div></div>
+  <div class="L" id="Lcta"><div class="abs" id="cta"><div id="shine"></div><span>PAGAR $14.99 Y ENTRAR</span><span>→</span></div></div>
+  <div class="L" id="Lfoot"><div class="abs" id="foot"><b>PLAZA FUNDADORA</b> · De por vida + 2 bonos<br>cierra 5 dic, 11:59 PM CDMX</div></div>
+  <div id="grain"></div><div id="vig"></div><div id="black"></div>
+</div>
+
+<script>
+const D = 6;
+const $ = id => document.getElementById(id);
+const clamp = x => x < 0 ? 0 : x > 1 ? 1 : x;
+const seg = (t, a, b) => clamp((t - a) / (b - a));
+const io = x => x < .5 ? 4*x*x*x : 1 - Math.pow(-2*x + 2, 3) / 2;
+const out = x => 1 - Math.pow(1 - x, 3);
+const inC = x => x * x * x;
+const back = x => { const c = 1.6; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+const lerp = (a, b, k) => a + (b - a) * k;
+
+// letras sueltas para la tipografía cinética
+function split(el) { const s = el.textContent; el.textContent = ''; return [...s].map(c => { const sp = document.createElement('span'); sp.className = 'ch'; sp.textContent = c === ' ' ? ' ' : c; el.appendChild(sp); return sp; }); }
+const L1 = split($('h1')), L2 = split($('h2')), L3 = split($('h3')), LB = split($('label'));
+
+// grano: 4 cuadros de ruido pregenerados (determinista)
+const grains = [0, 1, 2, 3].map(() => { const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d'), d = x.createImageData(256, 256);
+  for (let i = 0; i < d.data.length; i += 4) { const v = Math.random() * 255; d.data[i] = d.data[i+1] = d.data[i+2] = v; d.data[i+3] = 255; } x.putImageData(d, 0, 0); return `url(${c.toDataURL()})`; });
+
+// capas con profundidad (paralaje)
+const layers = [['Lbg', .25], ['Lhdr', .6], ['Llabel', .8], ['Lh', 1], ['Lbar', 1.18], ['Lcard', .85], ['Lcta', 1.3], ['Lfoot', .7]].map(([id, z]) => [$(id), z]);
+
+function render(t) {
+  // ---------- cámara ----------
+  const intro = out(seg(t, 0, 1.7)), outro = inC(seg(t, 5.25, 6));
+  const beat = Math.exp(-Math.pow((t - 3.05) / .09, 2)) + .7 * Math.exp(-Math.pow((t - 4.25) / .09, 2));   // golpes de ritmo
+  const zoom = lerp(1.38, 1, intro) + .05 * io(seg(t, 1.7, 5.25)) + .018 * beat + outro * .75;
+  const rot = lerp(-5, 0, intro) + Math.sin(t / D * Math.PI * 2) * .6 + outro * 4;
+  const cx = Math.sin(t / D * Math.PI * 2) * 22 + outro * -40, cy = lerp(140, 0, intro) - outro * 90;
+  for (const [el, z] of layers)
+    el.style.transform = `translate(${cx * z}px, ${cy * z}px) scale(${1 + (zoom - 1) * z}) rotate(${rot * z * .6}deg)`;
+  $('black').style.opacity = 1 - out(seg(t, 0, .45)) + outro;
+
+  // ---------- elementos ----------
+  const h = out(seg(t, .25, .75));
+  $('hdr').style.transform = `translateY(${lerp(-140, 0, h)}px)`; $('hdr').style.opacity = h;
+  $('rule').style.transform = `scaleX(${io(seg(t, .4, 1))})`;
+
+  LB.forEach((el, i) => el.style.opacity = seg(t, .45 + i * .03, .5 + i * .03));      // máquina de escribir
+
+  const slam = (el, k, dir) => { el.style.transform = `translate(${(1 - k) * 160 * dir}px, ${(1 - k) * -40}px) skewX(${(1 - k) * -28}deg) scale(${lerp(1.9, 1, k)})`; el.style.opacity = clamp(k * 3); };
+  L1.forEach((el, i) => slam(el, back(seg(t, .55 + i * .045, .95 + i * .045)), 1));
+  L2.forEach((el, i) => slam(el, back(seg(t, .8 + i * .04, 1.2 + i * .04)), -1));
+
+  const bw = out(seg(t, 1.15, 1.5));
+  $('barbg').style.transform = `skewX(-10deg) rotate(-2.2deg) scaleX(${bw})`;
+  $('barbg').style.boxShadow = `0 0 ${70 + beat * 90}px #c8ff40${beat > .1 ? 'aa' : '70'}`;
+  L3.forEach((el, i) => { const k = out(seg(t, 1.3 + i * .028, 1.62 + i * .028)); el.style.transform = `translateY(${(1 - k) * 90}px) rotate(${(1 - k) * 12}deg)`; el.style.opacity = k; });
+
+  const c = out(seg(t, 1.6, 2.1));
+  $('card').style.transform = `translateY(${(1 - c) * 120}px) scale(${lerp(.92, 1, c)})`; $('card').style.opacity = c;
+  const v = io(seg(t, 1.75, 2.55)) * 14.99;                         // el precio sube rodando
+  $('num').textContent = '$' + v.toFixed(2).padStart(5, '0');
+
+  const k = back(seg(t, 2.4, 2.85));
+  $('cta').style.transform = `scale(${lerp(.6, 1, k) + beat * .025})`; $('cta').style.opacity = clamp(k * 2);
+  const sh = (a) => lerp(-200, 1100, io(seg(t, a, a + .7)));
+  $('shine').style.left = (t < 3.9 ? sh(3.1) : sh(4.35)) + 'px';
+  const f = out(seg(t, 2.7, 3.1)); $('foot').style.opacity = f; $('foot').style.transform = `translateY(${(1 - f) * 30}px)`;
+
+  $('grain').style.backgroundImage = grains[Math.floor(t * 24) % 4];
+}
+
+function fit() { const s = Math.min(innerWidth / 1080, innerHeight / 1350); $('frame').style.transform = `scale(${s})`; }
+addEventListener('resize', fit); fit();
+
+const fixed = new URLSearchParams(location.search).get('t');
+document.fonts.ready.then(() => {
+  window.READY = true;
+  if (fixed !== null) return render(+fixed);
+  const t0 = performance.now();
+  const loop = now => { render(((now - t0) / 1000) % D); requestAnimationFrame(loop); };
+  requestAnimationFrame(loop);
+});
+render(0);
+</script>
+</body>
+</html>

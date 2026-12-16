@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Asistente por pasos</title>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#f1efe9;--card:#fff;--ink:#17162b;--mute:#6d6b80;--line:#17162b14;--acc:#4b3cf0;--ease:cubic-bezier(.65,0,.25,1)}
+  *{box-sizing:border-box;margin:0}
+  body{background:var(--bg);color:var(--ink);font:400 15px/1.5 Onest,system-ui,sans-serif;min-height:100vh;display:grid;place-items:center;padding:24px}
+  button{font:inherit;cursor:pointer;border:0}
+  :focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+  .wiz{width:min(560px,100%);background:var(--card);border-radius:22px;box-shadow:0 0 0 1px var(--line),0 30px 60px -30px #17162b40;overflow:hidden}
+  .steps{display:flex;gap:6px;padding:10px;border-bottom:1px solid var(--line);list-style:none}
+  .steps li{flex:1;display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:12px;font-weight:500;font-size:14px;color:var(--mute);cursor:pointer;transition:background .3s,color .3s}
+  .steps li[aria-current]{background:#4b3cf00f;color:var(--ink)}
+  .steps li.done{color:var(--ink)}
+  .steps li[aria-disabled=true]{cursor:default}
+  .num{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:600;box-shadow:inset 0 0 0 1.5px currentColor;position:relative;flex:none;transition:background .3s,box-shadow .3s,color .3s}
+  [aria-current] .num{box-shadow:inset 0 0 0 1.5px var(--acc);color:var(--acc)}
+  .done .num{background:var(--acc);box-shadow:none;color:#fff}
+  .num svg{position:absolute;width:14px;height:14px;stroke:#fff;stroke-width:2.6;fill:none;stroke-dasharray:20;stroke-dashoffset:20;transition:stroke-dashoffset .35s .1s var(--ease)}
+  .done .num svg{stroke-dashoffset:0} .done .num b{opacity:0}
+  .view{position:relative;transition:height .45s var(--ease);overflow:hidden}
+  .pane{padding:26px 26px 22px;position:absolute;inset:0 0 auto 0;transition:transform .45s var(--ease),opacity .3s}
+  .pane.out-l{transform:translateX(-40px);opacity:0;pointer-events:none} .pane.out-r{transform:translateX(40px);opacity:0;pointer-events:none}
+  h2{font:700 21px/1.2 Onest;letter-spacing:-.01em} .pane > p{color:var(--mute);margin-top:6px;max-width:44ch}
+  .plans{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+  .plan{text-align:left;background:#fff;border-radius:14px;padding:14px;box-shadow:0 0 0 1.5px var(--line);transition:box-shadow .2s,transform .2s var(--ease)}
+  .plan:hover{transform:translateY(-2px)} .plan b{display:block;font-weight:600} .plan small{color:var(--mute)}
+  .plan[aria-checked=true]{box-shadow:0 0 0 2px var(--acc);background:#4b3cf008}
+  input{margin-top:18px;width:100%;height:46px;border-radius:12px;border:0;box-shadow:0 0 0 1.5px var(--line);padding:0 14px;font:inherit;background:#faf9f6;transition:box-shadow .2s}
+  input:focus{outline:none;box-shadow:0 0 0 2px var(--acc);background:#fff}
+  .sum{margin-top:16px;display:grid;gap:8px} .sum div{display:flex;justify-content:space-between;padding:10px 12px;border-radius:10px;background:#f6f5f1} .sum span{color:var(--mute)}
+  .foot{display:flex;justify-content:space-between;padding:0 26px 22px}
+  .btn{height:42px;padding:0 16px;border-radius:12px;font-weight:600;display:inline-flex;align-items:center;gap:8px;transition:background .2s,opacity .2s,transform .2s var(--ease)}
+  .btn svg{width:15px;height:15px;stroke:currentColor;stroke-width:2.2;fill:none}
+  .back{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)} .back:hover{background:#17162b08}
+  .next{background:var(--ink);color:#fff;margin-left:auto} .next:hover{background:var(--acc)} .next:active{transform:scale(.97)}
+  .next:disabled{opacity:.35;cursor:not-allowed;background:var(--ink)}
+  .back[hidden]{display:inline-flex;visibility:hidden}
+  .ok{text-align:center;padding:40px 26px 34px}
+  .ok .badge{width:64px;height:64px;border-radius:50%;background:var(--acc);display:grid;place-items:center;margin:0 auto 14px;animation:pop .5s var(--ease)}
+  .ok .badge svg{width:30px;stroke:#fff;stroke-width:3;fill:none}
+  @keyframes pop{from{transform:scale(.4);opacity:0}}
+  @media (max-width:520px){.steps li span{display:none}.steps li{justify-content:center}.plans{grid-template-columns:1fr}}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="wiz" id="wiz">
+  <ol class="steps" id="steps"></ol>
+  <div class="view" id="view">
+    <section class="pane"><h2>Te damos la bienvenida</h2><p>Configura tu espacio de trabajo en unos pasos rápidos. Toma menos de un minuto.</p></section>
+    <section class="pane"><h2>Elige un plan</h2><p>Puedes cambiarlo cuando quieras.</p>
+      <div class="plans" role="radiogroup" aria-label="Plan">
+        <button class="plan" role="radio" aria-checked="true" data-plan="Inicial"><b>Inicial</b><small>Gratis para siempre</small></button>
+        <button class="plan" role="radio" aria-checked="false" data-plan="Pro"><b>Pro</b><small>$12 al mes</small></button>
+      </div></section>
+    <section class="pane"><h2>¿Cómo te llamamos?</h2><p>Así aparecerás para tu equipo.</p>
+      <label for="name" style="position:absolute;width:1px;height:1px;overflow:hidden">Tu nombre</label><input id="name" placeholder="Tu nombre" autocomplete="name"></section>
+    <section class="pane"><h2>Todo listo</h2><p>Revisa y completa para abrir tu espacio.</p>
+      <div class="sum"><div><span>Plan</span><b id="sPlan"></b></div><div><span>Nombre</span><b id="sName"></b></div></div></section>
+  </div>
+  <div class="foot" id="foot">
+    <button class="btn back" id="back"><svg viewBox="0 0 16 16"><path d="M10 3 5 8l5 5"/></svg>Atrás</button>
+    <button class="btn next" id="next">Continuar<svg viewBox="0 0 16 16"><path d="m6 3 5 5-5 5"/></svg></button>
+  </div>
+</div>
+<script>
+const labels = ['Bienvenida', 'Plan', 'Perfil', 'Revisión'];
+const steps = document.getElementById('steps'), view = document.getElementById('view'), panes = [...view.children];
+const back = document.getElementById('back'), next = document.getElementById('next'), nameIn = document.getElementById('name');
+let cur = 0, maxReached = 0, plan = 'Inicial';
+steps.innerHTML = labels.map((l, i) => `<li data-i="${i}"><span class="num"><b>${i + 1}</b><svg viewBox="0 0 16 16"><path d="m3.5 8.5 3 3 6-7"/></svg></span><span>${l}</span></li>`).join('');
+const lis = [...steps.children];
+const valid = () => cur !== 2 || nameIn.value.trim().length > 0;
+function go(i) {
+  const dir = i > cur ? 1 : -1;
+  panes.forEach((p, k) => { p.classList.toggle('out-l', k < i); p.classList.toggle('out-r', k > i); p.inert = k !== i; });
+  cur = i; maxReached = Math.max(maxReached, i);
+  view.style.height = panes[i].offsetHeight + 'px';
+  lis.forEach((li, k) => { li.classList.toggle('done', k < i); k === i ? li.setAttribute('aria-current', 'step') : li.removeAttribute('aria-current'); li.setAttribute('aria-disabled', k > maxReached); });
+  back.hidden = i === 0;
+  next.innerHTML = i === 3 ? 'Completar<svg viewBox="0 0 16 16"><path d="m3.5 8.5 3 3 6-7"/></svg>' : 'Continuar<svg viewBox="0 0 16 16"><path d="m6 3 5 5-5 5"/></svg>';
+  next.disabled = !valid();
+  if (i === 3) { document.getElementById('sPlan').textContent = plan === 'Pro' ? 'Pro · $12/mes' : 'Inicial · Gratis'; document.getElementById('sName').textContent = nameIn.value.trim(); }
+  if (i === 2) setTimeout(() => nameIn.focus(), 300);
+}
+next.onclick = () => {
+  if (cur < 3) return go(cur + 1);
+  lis.forEach(li => li.classList.add('done'));
+  view.style.height = '';
+  view.innerHTML = `<div class="ok"><div class="badge"><svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7"/></svg></div><h2>¡Listo, ${nameIn.value.trim()}!</h2><p style="color:var(--mute);margin-top:6px">Tu espacio con el plan ${plan} ya está abierto.</p></div>`;
+  document.getElementById('foot').remove();
+};
+back.onclick = () => cur > 0 && go(cur - 1);
+steps.onclick = e => { const li = e.target.closest('li'); if (li && +li.dataset.i <= maxReached && (+li.dataset.i < cur || valid())) go(+li.dataset.i); };
+document.querySelectorAll('.plan').forEach(b => b.onclick = () => { document.querySelectorAll('.plan').forEach(x => x.setAttribute('aria-checked', x === b)); plan = b.dataset.plan; });
+nameIn.oninput = () => next.disabled = !valid();
+nameIn.onkeydown = e => { if (e.key === 'Enter' && valid()) go(3); };   // con llaves: devolver false bloquearía la tecla
+addEventListener('resize', () => panes[cur] && (view.style.height = panes[cur].offsetHeight + 'px'));
+go(0);
+</script>
+</body>
+</html>

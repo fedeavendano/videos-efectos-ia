@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trazo — estudio de identidad visual</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html,body { width:100%; height:100%; background:#000; overflow:hidden; }
+  :root { --ink:#0f1115; --bone:#ece6da; --mint:#3ddc97; --violet:#7b5cff; --peach:#ff9a6b; }
+  .stage { position:absolute; left:50%; top:50%; width:1920px; height:1080px; overflow:hidden; background:var(--ink); color:var(--bone); font-family:"Syne",sans-serif; }
+  .layer { position:absolute; inset:0; z-index:0; }
+  .mono { font-family:"Space Mono",monospace; font-size:17px; letter-spacing:.14em; text-transform:uppercase; }
+  svg.full { position:absolute; left:0; top:0; overflow:visible; }
+  .pen { position:absolute; width:26px; height:26px; margin:-13px 0 0 -13px; border-radius:50%; background:var(--bone); box-shadow:0 0 0 6px rgba(236,230,218,.18); z-index:6; }
+  .lbl { position:absolute; text-align:center; width:340px; margin-left:-170px; }
+  .h { font-weight:800; line-height:.95; letter-spacing:-.03em; }
+
+  #hud { position:absolute; inset:0; z-index:20; pointer-events:none; }
+  #hud .mono { position:absolute; top:40px; }
+  #hudL { left:48px; } #hudR { right:48px; }
+  #prog { position:absolute; left:48px; right:48px; bottom:40px; height:2px; }
+  #prog i { position:absolute; left:0; top:0; height:2px; width:100%; background:currentColor; transform-origin:0 50%; }
+  #prog b { position:absolute; top:-5px; width:12px; height:12px; border-radius:50%; background:currentColor; margin-left:-6px; }
+
+  #s2 { background:transparent; }
+  #s3 { background:var(--violet); }
+  #t3 { position:absolute; left:140px; top:420px; font-size:92px; color:var(--bone); }
+  .num { position:absolute; font-family:"Space Mono",monospace; font-size:20px; color:var(--bone); }
+  .cdot { position:absolute; width:18px; height:18px; margin:-9px 0 0 -9px; border-radius:50%; background:var(--bone); }
+  #s4 { background:var(--ink); }
+  #t4 { position:absolute; left:140px; top:150px; font-size:110px; }
+  #t4 em { font-style:normal; color:var(--mint); }
+  #s5 { background:var(--bone); color:var(--ink); }
+  #t5 { position:absolute; left:360px; top:140px; }
+  .sw { position:absolute; width:150px; height:150px; border-radius:18px; }
+  .sw span { position:absolute; left:0; top:166px; font-size:14px; }
+  #aa { position:absolute; left:1060px; top:310px; font-size:190px; font-weight:800; letter-spacing:-.04em; line-height:1; }
+  #aaL { position:absolute; left:1066px; top:560px; }
+  #mark { position:absolute; left:470px; top:330px; width:260px; height:260px; }
+  #s6 { background:var(--ink); }
+  #tag { position:absolute; left:0; right:0; top:700px; text-align:center; font-size:44px; font-weight:400; }
+  #url { position:absolute; left:0; right:0; top:790px; text-align:center; color:#8d887e; }
+</style>
+</head>
+<body>
+<div class="stage" id="stage">
+  <!-- 1: una línea dibuja tres formas -->
+  <div class="layer" id="s1">
+    <svg class="full" width="1920" height="1080">
+      <circle id="f0" cx="560" cy="540" r="170" fill="#ff9a6b"/>
+      <rect id="f1" x="800" y="380" width="320" height="320" fill="#7b5cff"/>
+      <path id="f2" d="M1360 360 L1560 700 L1160 700 Z" fill="#3ddc97"/>
+      <path id="p1" fill="none" stroke="#ece6da" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <div class="lbl mono" id="l0" style="left:560px;top:760px">01 · círculo</div>
+    <div class="lbl mono" id="l1" style="left:960px;top:760px">02 · cuadrado</div>
+    <div class="lbl mono" id="l2" style="left:1360px;top:760px">03 · triángulo</div>
+    <div class="h" id="t1" style="position:absolute;left:0;right:0;top:150px;text-align:center;font-size:84px">Todo empieza con una línea.</div>
+  </div>
+
+  <!-- 2: trazo grueso barre la pantalla + texto que se dibuja -->
+  <div class="layer" id="s2">
+    <svg class="full" width="1920" height="1080">
+      <path id="brush" d="M-400 540 C 300 300, 900 800, 2400 500" fill="none" stroke="#3ddc97" stroke-width="1500" stroke-linecap="round"/>
+      <text id="tx2a" x="960" y="500" text-anchor="middle" font-family="Syne" font-weight="800" font-size="190" letter-spacing="-4" fill="#0f1115" fill-opacity="0" stroke="#0f1115" stroke-width="4">UNA SOLA</text>
+      <text id="tx2b" x="960" y="740" text-anchor="middle" font-family="Syne" font-weight="800" font-size="190" letter-spacing="-4" fill="#0f1115" fill-opacity="0" stroke="#0f1115" stroke-width="4">LÍNEA.</text>
+    </svg>
+    <div class="mono" id="sub2" style="position:absolute;left:0;right:0;top:830px;text-align:center;color:#0f1115">sin levantar el lápiz</div>
+  </div>
+
+  <!-- 3: une los puntos -->
+  <div class="layer" id="s3">
+    <div class="h" id="t3">Cada punto,<br>una decisión.</div>
+    <svg class="full" width="1920" height="1080"><path id="star" fill="#ece6da" fill-opacity="0" stroke="#ece6da" stroke-width="5" stroke-linejoin="round"/></svg>
+    <div id="dots"></div>
+  </div>
+
+  <!-- 4: la línea ondula y lleva palabras -->
+  <div class="layer" id="s4">
+    <div class="h" id="t4">Diseño que <em>se mueve.</em></div>
+    <svg class="full" width="1920" height="1080">
+      <path id="wave" fill="none" stroke="#3ddc97" stroke-width="5" stroke-linecap="round"/>
+      <path id="wave2" fill="none"/>
+      <text font-family="Space Mono" font-size="30" letter-spacing="6" fill="#ece6da"><textPath id="tp" href="#wave2">RITMO · FORMA · COLOR · ESPACIO · CONTRASTE · RITMO · FORMA · COLOR · ESPACIO · CONTRASTE · RITMO · FORMA · COLOR ·</textPath></text>
+    </svg>
+  </div>
+
+  <!-- 5: mesa de trabajo con un sistema de marca -->
+  <div class="layer" id="s5">
+    <div class="mono" id="t5">sistema de identidad · v1</div>
+    <svg class="full" width="1920" height="1080"><path id="board" d="M360 220 H1560 V860 H360 Z" fill="none" stroke="#0f1115" stroke-width="4"/></svg>
+    <svg id="mark" viewBox="0 0 100 100"><circle cx="40" cy="44" r="30" fill="#ff9a6b"/><path d="M58 18 L92 82 L24 82 Z" fill="#7b5cff" fill-opacity=".9"/><circle cx="58" cy="62" r="7" fill="#0f1115"/></svg>
+    <div id="sws"></div>
+    <div id="aa">Aa</div>
+    <div class="mono" id="aaL">Syne 800 · Space Mono</div>
+  </div>
+
+  <!-- 6: firma final -->
+  <div class="layer" id="s6">
+    <svg class="full" width="1920" height="1080">
+      <text id="logo" x="960" y="600" text-anchor="middle" font-family="Syne" font-weight="800" font-size="330" letter-spacing="-10" fill="#ece6da" fill-opacity="0" stroke="#ece6da" stroke-width="4">trazo</text>
+      <path id="under" d="M560 650 C 800 690, 1100 610, 1380 650" fill="none" stroke="#3ddc97" stroke-width="10" stroke-linecap="round"/>
+    </svg>
+    <div id="tag">estudio de identidad visual</div>
+    <div class="mono" id="url">una línea · mil formas · trazo.studio</div>
+  </div>
+
+  <div class="pen" id="pen"></div>
+  <div id="hud"><span class="mono" id="hudL">Trazo — carrete 26</span><span class="mono" id="hudR">00:00</span><div id="prog"><i id="pg"></i><b id="pgb"></b></div></div>
+</div>
+
+<script>
+const DUR = 30;
+const C = x => x < 0 ? 0 : x > 1 ? 1 : x, P = (t, a, b) => C((t - a) / (b - a)), L = (a, b, k) => a + (b - a) * k;
+const E = { o3: x => 1 - Math.pow(1 - x, 3), o5: x => 1 - Math.pow(1 - x, 5), io3: x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2,
+  back: x => { const c = 1.9; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); } };
+const W = (t, a, b, f = .4) => Math.min(P(t, a, a + f), 1 - P(t, b - f, b));
+const $ = id => document.getElementById(id), S = (el, o) => Object.assign(el.style, o);
+const show = (el, v) => { el.style.opacity = v; el.style.display = v > 0 ? '' : 'none'; };
+const rise = (el, t, a, d = 50) => { const k = E.o5(P(t, a, a + .8)); S(el, { opacity: P(t, a, a + .3), transform: `translateY(${(1 - k) * d}px)`, filter: `blur(${(1 - k) * 8}px)` }); };
+const dash = (el, len, u) => { el.style.strokeDasharray = len; el.style.strokeDashoffset = len * (1 - u); };
+
+// escena 1: un solo trazo continuo; cada tramo cierra una forma
+const SEG = ['M-60 640 C 200 640, 330 370, 560 370', 'A170 170 0 1 1 560 710 A170 170 0 1 1 560 370',
+  'C 680 370, 700 380, 800 380', 'L1120 380 L1120 700 L800 700 L800 380',
+  'C 960 300, 1200 300, 1360 360', 'L1560 700 L1160 700 L1360 360', 'C 1480 180, 1800 260, 2050 230'];
+$('p1').setAttribute('d', SEG.join(' '));
+const tmp = document.createElementNS('http://www.w3.org/2000/svg', 'path'); $('p1').parentNode.appendChild(tmp);
+const CUM = SEG.map((_, i) => { tmp.setAttribute('d', SEG.slice(0, i + 1).join(' ')); return tmp.getTotalLength(); }); tmp.remove();
+const LEN1 = CUM[CUM.length - 1];
+// tiempos por tramo (los tramos de forma van más lentos)
+const TS = [.3, .9, 2.0, 2.3, 3.2, 3.5, 4.2, 4.8];
+function along1(t) {
+  if (t <= TS[0]) return 0; if (t >= TS[7]) return LEN1;
+  const i = TS.findIndex((x, j) => t < TS[j + 1]); const a = i ? CUM[i - 1] : 0;
+  return L(a, CUM[i], E.io3(P(t, TS[i], TS[i + 1])));
+}
+
+// escena 3: estrella de 10 puntos
+const ST = []; for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + k * Math.PI / 5, r = k % 2 ? 128 : 300; ST.push([1420 + r * Math.cos(a), 570 + r * Math.sin(a)]); }
+$('star').setAttribute('d', 'M' + ST.map(p => p.join(' ')).join(' L') + ' Z');
+ST.forEach(([x, y], k) => $('dots').insertAdjacentHTML('beforeend', `<div class="cdot" id="d${k}" style="left:${x}px;top:${y}px"></div><div class="num" id="n${k}" style="left:${x + (x > 1420 ? 18 : -46)}px;top:${y - 34}px">${String(k + 1).padStart(2, '0')}</div>`));
+const LEN3 = $('star').getTotalLength();
+
+[['#ff9a6b', 'durazno · FF9A6B'], ['#7b5cff', 'violeta · 7B5CFF'], ['#3ddc97', 'menta · 3DDC97'], ['#0f1115', 'tinta · 0F1115']].forEach(([c, n], i) =>
+  $('sws').insertAdjacentHTML('beforeend', `<div class="sw" id="sw${i}" style="left:${440 + i * 170}px;top:640px;background:${c}"><span class="mono">${n}</span></div>`));
+const LENB = $('board').getTotalLength(), LENU = $('under').getTotalLength();
+
+function wavePath(t, amp, yb) {
+  let d = ''; for (let k = 0; k <= 64; k++) { const x = -40 + k * 31.25, y = yb + amp * Math.sin(k * .32 - t * 2.4) * (0.6 + .4 * Math.sin(k * .07 + t * .5)); d += (k ? ' L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(1); }
+  return d;
+}
+const pen = $('pen'), at = (path, l) => path.getPointAtLength(l);
+
+function render(t) {
+  const light = (t > 4.6 && t < 8.7) || (t > 18.4 && t < 23.4);
+  $('hud').style.color = light ? '#0f1115' : '#ece6da';
+  $('hudR').textContent = '00:' + String(Math.floor(t)).padStart(2, '0') + ':' + String(Math.floor(t * 30) % 30).padStart(2, '0');
+  $('pg').style.transform = `scaleX(${t / DUR})`; $('pgb').style.left = (t / DUR * 100) + '%';
+  let penP = null;
+
+  // 1
+  show($('s1'), t < 5.2 ? 1 : 0);
+  if (t < 5.2) {
+    const l = along1(t); dash($('p1'), LEN1, l / LEN1);
+    if (t > TS[0] && t < TS[7]) penP = at($('p1'), l);
+    [[1, 0], [3, 1], [5, 2]].forEach(([seg, f]) => { const k = E.back(P(t, TS[seg + 1], TS[seg + 1] + .5));
+      const el = $('f' + f); el.style.opacity = P(t, TS[seg + 1], TS[seg + 1] + .15); el.style.transformBox = 'fill-box'; el.style.transformOrigin = '50% 50%'; el.style.transform = `scale(${L(.6, 1, k)})`;
+      $('l' + f).style.opacity = P(t, TS[seg + 1] + .1, TS[seg + 1] + .4); });
+    rise($('t1'), t, 2.5, 40);
+  }
+
+  // 2 — trazo de 1500 px barre a menta; luego el texto se dibuja y se rellena
+  show($('s2'), t >= 4.3 && t < 9.0 ? 1 : 0);
+  if (t >= 4.3 && t < 9.0) {
+    const bl = $('brush').getTotalLength(); dash($('brush'), bl, E.io3(P(t, 4.3, 5.0)));
+    ['tx2a', 'tx2b'].forEach((id, i) => { const el = $(id); el.style.strokeDasharray = 1400; el.style.strokeDashoffset = 1400 * (1 - E.io3(P(t, 5.0 + i * .35, 6.6 + i * .35)));
+      el.setAttribute('fill-opacity', E.o3(P(t, 6.4 + i * .3, 7.0 + i * .3))); });
+    rise($('sub2'), t, 7.0, 20);
+  }
+
+  // 3 — une los puntos
+  const in3 = E.io3(P(t, 8.6, 9.2)); show($('s3'), t >= 8.6 && t < 13.6 ? 1 : 0);
+  if (t >= 8.6 && t < 13.6) {
+    $('s3').style.clipPath = `circle(${in3 * 130}% at 50% 50%)`;
+    rise($('t3'), t, 9.0, 50);
+    ST.forEach((_, k) => { const a = 9.2 + k * .09, s = E.back(P(t, a, a + .4)); $('d' + k).style.transform = `scale(${s})`; $('n' + k).style.opacity = P(t, a + .1, a + .3); });
+    const u = E.io3(P(t, 10.2, 12.2)); dash($('star'), LEN3, u); if (u > 0 && u < 1) penP = at($('star'), LEN3 * u);
+    $('star').setAttribute('fill-opacity', E.o3(P(t, 12.2, 12.7)));
+  }
+
+  // 4 — onda con palabras
+  const in4 = E.io3(P(t, 13.4, 14.0)); show($('s4'), t >= 13.4 && t < 18.8 ? 1 : 0);
+  if (t >= 13.4 && t < 18.8) {
+    $('s4').style.clipPath = `inset(0 0 ${(1 - in4) * 100}% 0)`;
+    rise($('t4'), t, 13.8, 50);
+    const flat = E.io3(P(t, 17.4, 18.3)), amp = L(130, 0, flat) * E.o3(P(t, 13.6, 14.6));
+    const d = wavePath(t, amp, 640); $('wave').setAttribute('d', d); $('wave2').setAttribute('d', wavePath(t, amp, 600));
+    const wl = $('wave').getTotalLength(); dash($('wave'), wl, E.io3(P(t, 13.6, 14.8)));
+    $('tp').setAttribute('startOffset', (-(t - 13.6) * 160) + 'px'); $('tp').parentNode.style.opacity = P(t, 14.4, 14.9) * (1 - flat);
+    if (t < 14.8 && t > 13.6) penP = at($('wave'), wl * E.io3(P(t, 13.6, 14.8)));
+  }
+
+  // 5 — mesa de trabajo
+  const in5 = E.io3(P(t, 18.2, 18.8)); show($('s5'), t >= 18.2 && t < 23.6 ? 1 : 0);
+  if (t >= 18.2 && t < 23.6) {
+    $('s5').style.clipPath = `inset(0 ${(1 - in5) * 100}% 0 0)`;
+    const u = E.io3(P(t, 18.6, 19.9)); dash($('board'), LENB, u); if (u > 0 && u < 1) penP = at($('board'), LENB * u);
+    rise($('t5'), t, 19.0, 20);
+    { const k = E.back(P(t, 19.9, 20.6)); S($('mark'), { transform: `scale(${k}) rotate(${(1 - k) * -60}deg)`, opacity: P(t, 19.9, 20.1) }); }
+    for (let i = 0; i < 4; i++) { const k = E.back(P(t, 20.4 + i * .12, 21.0 + i * .12)); S($('sw' + i), { transform: `translateY(${(1 - k) * -160}px)`, opacity: P(t, 20.4 + i * .12, 20.6 + i * .12) }); }
+    rise($('aa'), t, 20.9, 60); rise($('aaL'), t, 21.3, 20);
+  }
+
+  // 6 — firma
+  const in6 = E.io3(P(t, 23.4, 24.0)); show($('s6'), t >= 23.4 ? 1 : 0);
+  if (t >= 23.4) {
+    $('s6').style.clipPath = `circle(${in6 * 130}% at 50% 55%)`;
+    const lg = $('logo'); lg.style.strokeDasharray = 1600; lg.style.strokeDashoffset = 1600 * (1 - E.io3(P(t, 23.9, 25.9)));
+    lg.setAttribute('fill-opacity', E.o3(P(t, 25.6, 26.3)));
+    const u = E.io3(P(t, 26.1, 26.9)); dash($('under'), LENU, u); if (u > 0 && u < 1) penP = at($('under'), LENU * u);
+    if (t >= 26.9) penP = at($('under'), LENU);
+    rise($('tag'), t, 26.9, 30); rise($('url'), t, 27.3, 20);
+  }
+
+  if (penP) S(pen, { display: '', left: penP.x + 'px', top: penP.y + 'px', background: light ? '#0f1115' : (t >= 26 ? '#3ddc97' : '#ece6da') }); else pen.style.display = 'none';
+}
+
+const stage = $('stage');
+function fit() { stage.style.transform = `translate(-50%,-50%) scale(${Math.min(innerWidth / 1920, innerHeight / 1080)})`; }
+addEventListener('resize', fit); fit();
+document.fonts.ready.then(() => {
+  const fixed = new URLSearchParams(location.search).get('t');
+  if (fixed !== null) render(+fixed);
+  else if (matchMedia('(prefers-reduced-motion: reduce)').matches) render(29);
+  else { const t0 = performance.now(); (function tick(now) { render(((now - t0) / 1000) % DUR); requestAnimationFrame(tick); })(t0); }
+});
+</script>
+</body>
+</html>

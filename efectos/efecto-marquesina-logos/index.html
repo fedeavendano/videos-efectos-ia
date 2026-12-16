@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Marquesina de logos</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #0b0d1f;
+    font: 600 14px/1 "Inter", "Segoe UI", system-ui, sans-serif; color: #eef0ff; }
+  .fit { position: fixed; inset: 0; display: grid; place-items: center; }
+  .stage { position: relative; width: 1894px; height: 186px; flex: none; overflow: hidden; display: flex; align-items: center;
+    background: radial-gradient(ellipse 30% 120% at 8% 50%, rgba(56, 189, 248, .22), transparent 70%),
+                radial-gradient(ellipse 35% 120% at 55% 40%, rgba(129, 140, 248, .28), transparent 70%),
+                radial-gradient(ellipse 30% 120% at 95% 60%, rgba(244, 114, 182, .22), transparent 70%), #0b0d1f; }
+
+  .head { position: relative; z-index: 2; flex: none; width: 410px; padding-left: 42px; }
+  .big { display: flex; align-items: center; gap: 14px; }
+  .big strong { font-size: 64px; letter-spacing: -.03em; background: linear-gradient(90deg, #7dd3fc, #c4b5fd); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .big span { font-weight: 500; font-size: 14px; line-height: 1.45; color: #a5abd6; }
+  .head a { display: inline-block; margin-top: 12px; color: #dfe3ff; font-weight: 500; font-size: 13px; text-decoration: none; }
+  .head a:hover { color: #fff; }
+
+  /* las filas se desvanecen en los bordes */
+  .rows { flex: 1; display: flex; flex-direction: column; gap: 12px; overflow: hidden;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 110px, #000 calc(100% - 90px), transparent);
+            mask-image: linear-gradient(90deg, transparent, #000 110px, #000 calc(100% - 90px), transparent); }
+  .row { display: flex; width: max-content; animation: slide var(--dur) linear infinite; }
+  .row.rev { animation-direction: reverse; }
+  .rows:hover .row { animation-play-state: paused; }
+  @keyframes slide { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+  .chip { display: flex; align-items: center; gap: 9px; margin-right: 12px; padding: 12px 18px 12px 16px; border-radius: 99px; white-space: nowrap;
+    background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .1); backdrop-filter: blur(6px);
+    transition: background .2s, border-color .2s; }
+  .chip:hover { background: rgba(255, 255, 255, .12); border-color: rgba(196, 181, 253, .5); }
+  .chip i { font-style: normal; font-size: 16px; width: 18px; text-align: center; }
+  .chip small { color: #8a90bd; font-weight: 500; font-size: 12px; }
+
+  @media (prefers-reduced-motion: reduce) { .row { animation: none; } }
+</style>
+</head>
+<body>
+<div class="fit"><div class="stage" id="stage">
+  <div class="head">
+    <div class="big"><strong>120+</strong><span>integraciones<br>con tus herramientas</span></div>
+    <a href="#">Ver todas las integraciones →</a>
+  </div>
+  <div class="rows" aria-label="Integraciones disponibles"><div class="row" id="r1" style="--dur:120s"></div><div class="row rev" id="r2" style="--dur:150s"></div></div>
+</div></div>
+<script>
+// Marcas inventadas para la demo: cambia nombre, icono, color y número por las tuyas.
+const ROW1 = [['Nubeo', '☁', '#7dd3fc', 14], ['Vértice', '▲', '#c4b5fd', 9], ['Pulso', '♥', '#fb7185', 21], ['Órbita', '◎', '#fcd34d', 6],
+  ['Faro', '✦', '#a5b4fc', 32], ['Prisma', '◆', '#5eead4', 11], ['Lumen', '☀', '#fdba74', 18], ['Kora', '✿', '#f9a8d4', 7]];
+const ROW2 = [['Delta', '△', '#93c5fd', 5], ['Nodo', '⬡', '#86efac', 12], ['Brisa', '≋', '#67e8f9', 8], ['Cima', '⛰', '#d8b4fe', 3],
+  ['Eco', '♺', '#bef264', 10], ['Vela', '⛵', '#fda4af', 4], ['Zenit', '✺', '#fde68a', 15], ['Ancla', '⚓', '#a5b4fc', 9]];
+const chips = list => list.map(([n, i, c, k]) => `<span class="chip"><i style="color:${c}">${i}</i>${n}<small>${k}</small></span>`).join('');
+// 4 copias: la fila mide más que la pantalla y -50 % cae justo en el inicio de la 3.ª copia, así el bucle no salta
+for (const [id, list] of [['r1', ROW1], ['r2', ROW2]]) document.getElementById(id).innerHTML = chips(list).repeat(4);
+
+const stage = document.getElementById('stage');
+const fit = () => stage.style.transform = `scale(${Math.min(innerWidth / 1894, innerHeight / 186)})`;
+fit(); addEventListener('resize', fit);
+</script>
+</body>
+</html>

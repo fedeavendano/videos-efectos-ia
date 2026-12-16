@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>promptium — logo 3D cromo</title>
+<style>
+  html,body{margin:0;height:100%;background:#000;overflow:hidden}
+  canvas{display:block;cursor:grab}
+  canvas:active{cursor:grabbing}
+</style>
+<script src="../marca-promptium/logo.js"></script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+</head>
+<body>
+<script type="module">
+import * as THREE from 'three';
+import { SVGLoader } from 'three/addons/loaders/SVGLoader.js';
+import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+
+const P = window.PROMPTIUM;
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.1;
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#000');
+const camera = new THREE.PerspectiveCamera(30, 1, 1, 5000);
+camera.position.set(0, 0, 1150);
+
+// HDRI de estudio (Poly Haven, CC0); si no hay red, estudio procedural
+const pmrem = new THREE.PMREMGenerator(renderer);
+const fallback = () => { scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.02).texture; };
+fallback();
+new RGBELoader().load('https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/studio_small_09_1k.hdr',
+  hdr => { hdr.mapping = THREE.EquirectangularReflectionMapping; scene.environment = pmrem.fromEquirectangular(hdr).texture; hdr.dispose(); window.READY = true; },
+  undefined, () => { window.READY = true; });
+
+// ---------- extrusión del SVG original ----------
+const chrome = new THREE.MeshPhysicalMaterial({ color: '#ffffff', metalness: 1, roughness: 0.06, clearcoat: 1, clearcoatRoughness: 0.03, envMapIntensity: 1.25 });
+const tint = new THREE.MeshPhysicalMaterial({ color: '#b9a6ff', metalness: 1, roughness: 0.09, clearcoat: 1, clearcoatRoughness: 0.05, envMapIntensity: 1.2 }); // ".online" en cromo violeta
+const data = new SVGLoader().parse(P.SVG);
+const logo = new THREE.Group();
+for (const path of data.paths) {
+  const isDot = path.userData.node.id === 'dot';
+  for (const shape of SVGLoader.createShapes(path)) {
+    const geo = new THREE.ExtrudeGeometry(shape, { depth: 34, bevelEnabled: true, bevelThickness: 7, bevelSize: 3.2, bevelSegments: 10, curveSegments: 18 });
+    logo.add(new THREE.Mesh(geo, isDot ? tint : chrome));
+  }
+}
+// el SVG tiene Y hacia abajo: voltear y centrar
+logo.scale.set(1, -1, 1);
+const box = new THREE.Box3().setFromObject(logo), c = box.getCenter(new THREE.Vector3());
+logo.position.copy(c).negate();
+const pivot = new THREE.Group(); pivot.add(logo); scene.add(pivot);
+
+// ---------- luz: contorno espectacular ----------
+const rimL = new THREE.SpotLight('#7a4dff', 2200000, 5000, .6, .9); rimL.position.set(-1100, 500, -1200); scene.add(rimL);
+const rimR = new THREE.SpotLight('#18d6ff', 1800000, 5000, .6, .9); rimR.position.set(1100, -400, -1200); scene.add(rimR);
+const keyL = new THREE.DirectionalLight('#ffffff', 1.2); keyL.position.set(200, 600, 800); scene.add(keyL);
+// luz que barre el cromo de lado a lado
+const sweep = new THREE.PointLight('#ffffff', 0, 2200); scene.add(sweep);
+
+// ---------- post: bloom + grano + viñeta ----------
+const composer = new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene, camera));
+const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.28, 0.4, 0.92);
+composer.addPass(bloom);
+const film = new ShaderPass({
+  uniforms: { tDiffuse: { value: null }, uTime: { value: 0 } },
+  vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }',
+  fragmentShader: `uniform sampler2D tDiffuse; uniform float uTime; varying vec2 vUv;
+    float h(vec2 p){ return fract(sin(dot(p, vec2(12.9898,78.233)) + uTime) * 43758.5453); }
+    void main(){ vec4 c = texture2D(tDiffuse, vUv);
+      float v = smoothstep(1.05, .35, length(vUv - .5));          // viñeta
+      c.rgb *= mix(.35, 1., v);
+      c.rgb += (h(vUv * 1000.) - .5) * .03;                       // grano de película
+      gl_FragColor = c; }`
+});
+composer.addPass(film);
+composer.addPass(new OutputPass());
+
+function resize() {
+  const w = innerWidth, h = innerHeight;
+  renderer.setSize(w, h); composer.setSize(w, h); bloom.setSize(w, h);
+  camera.aspect = w / h;
+  // encuadre: el logo (1590 de ancho) ocupa ~70% del ancho, o ~45% del alto en pantallas altas
+  const tan = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+  camera.position.z = Math.max(1590 / 0.7 / 2 / tan / camera.aspect, 420 / 0.45 / 2 / tan);
+  camera.far = camera.position.z * 4;
+  camera.updateProjectionMatrix();
+}
+addEventListener('resize', resize); resize();
+
+// ---------- interacción: rotación lenta + reacción al ratón (con inercia) ----------
+const mouse = new THREE.Vector2(), smooth = new THREE.Vector2();
+addEventListener('pointermove', e => mouse.set(e.clientX / innerWidth * 2 - 1, e.clientY / innerHeight * 2 - 1));
+addEventListener('pointerleave', () => mouse.set(0, 0));
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function frame(ms) {
+  const t = ms / 1000;
+  smooth.lerp(mouse, 0.05);
+  const spin = reduce ? 0 : Math.sin(t * 0.25) * 0.4;             // vaivén lento, siempre legible
+  pivot.rotation.set(smooth.y * 0.35 + Math.sin(t * 0.18) * 0.06, spin + smooth.x * 0.6, 0);
+  pivot.position.y = reduce ? 0 : Math.sin(t * 0.5) * 8;
+  sweep.position.set(Math.sin(t * 0.4) * 1400, 200, 500); sweep.intensity = 1.2e5;
+  rimL.position.x = -900 + smooth.x * 300; rimR.position.x = 900 + smooth.x * 300;
+  film.uniforms.uTime.value = t % 10;
+  composer.render();
+}
+renderer.setAnimationLoop(frame);
+window.renderAt = frame;
+</script>
+</body>
+</html>

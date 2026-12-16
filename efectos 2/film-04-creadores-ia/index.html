@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pulso — promo de creadores con IA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html,body { width:100%; height:100%; background:#000; overflow:hidden; }
+  .stage { position:absolute; left:50%; top:50%; width:1920px; height:1080px; overflow:hidden; background:#fbfcfd;
+           font-family:"Inter Tight",system-ui,sans-serif; color:#12141a; letter-spacing:-.03em; }
+  .layer { position:absolute; inset:0; }
+  img { display:block; }
+  .cover { width:100%; height:100%; object-fit:cover; }
+  :root { --blue:#2f6bff; }
+  .blob { position:absolute; border-radius:50%; filter:blur(90px); }
+  h1, .h { font-weight:700; line-height:1.04; }
+  .muted { color:#a7adba; }
+
+  #pill { position:absolute; left:50%; top:50%; width:420px; height:120px; margin:-60px 0 0 -210px; border-radius:60px; background:#fff; box-shadow:0 30px 70px rgba(30,60,120,.14), 0 4px 10px rgba(30,60,120,.05); }
+  #head { position:absolute; left:0; right:0; top:390px; text-align:center; font-size:112px; }
+  #head .l { display:flex; justify-content:center; align-items:center; gap:28px; }
+  #avs { display:flex; }
+  #avs img { width:110px; height:110px; border-radius:50%; object-fit:cover; border:6px solid #fff; margin-left:-30px; box-shadow:0 8px 20px rgba(0,0,0,.12); }
+  #avs img:first-child { margin-left:0; }
+  #swap { position:relative; display:inline-block; height:120px; overflow:hidden; vertical-align:bottom; text-align:left; }
+  #swap div { position:relative; }
+  #swap span { display:block; height:120px; line-height:116px; }
+
+  .lt { position:absolute; left:170px; top:400px; font-size:110px; }
+  #reel { position:absolute; left:1160px; top:110px; width:470px; height:860px; border-radius:44px; overflow:hidden; box-shadow:0 50px 100px rgba(30,60,120,.22); background:#111; }
+  #reelIn { position:absolute; left:0; top:0; width:100%; }
+  #reelIn img { width:470px; height:860px; object-fit:cover; }
+  #tagc { position:absolute; left:1080px; top:840px; padding:16px 26px; border-radius:22px; background:#fff; box-shadow:0 20px 50px rgba(30,60,120,.16); font-size:26px; font-weight:600; display:flex; gap:14px; align-items:center; }
+  #tagc i { width:14px; height:14px; border-radius:50%; background:#2ee27a; }
+
+  #st3 { position:absolute; left:0; right:0; top:150px; text-align:center; font-size:84px; }
+  .pc { position:absolute; width:250px; height:520px; border-radius:36px; background:#111; padding:9px; box-shadow:0 40px 80px rgba(30,60,120,.22); }
+  .pc .s { position:relative; width:100%; height:100%; border-radius:28px; overflow:hidden; }
+  .pc .cap { position:absolute; left:14px; right:14px; bottom:60px; color:#fff; font-size:18px; font-weight:700; letter-spacing:-.01em; text-shadow:0 2px 10px rgba(0,0,0,.6); }
+  .pc .tag { position:absolute; left:14px; top:18px; padding:5px 10px; border-radius:8px; background:rgba(255,255,255,.9); font-size:13px; font-weight:700; letter-spacing:0; }
+
+  .icons { position:absolute; left:170px; top:740px; display:flex; gap:20px; }
+  .icons span { width:80px; height:80px; border-radius:22px; background:#12141a; display:flex; align-items:center; justify-content:center; }
+  .pub { position:absolute; padding:8px 14px; border-radius:12px; background:#fff; box-shadow:0 10px 24px rgba(30,60,120,.18); font-size:17px; font-weight:700; color:#1aa35c; letter-spacing:0; }
+
+  #chart { position:absolute; left:1000px; top:220px; width:720px; padding:36px 40px; border-radius:30px; background:#fff; box-shadow:0 40px 90px rgba(30,60,120,.16); }
+  #chart small { font-size:18px; color:#8d94a3; letter-spacing:0; }
+  #views { font-size:66px; font-weight:800; margin-top:4px; font-variant-numeric:tabular-nums; }
+  #up { display:inline-block; margin-left:14px; font-size:20px; padding:5px 12px; border-radius:10px; background:#e7f8ee; color:#1aa35c; vertical-align:middle; }
+  .th { display:flex; gap:18px; margin-top:26px; }
+  .th div { position:relative; width:200px; height:250px; border-radius:18px; overflow:hidden; }
+  .th b { position:absolute; right:10px; top:10px; width:34px; height:34px; border-radius:50%; display:flex; align-items:center; justify-content:center; color:#fff; font-size:18px; }
+  .th span { position:absolute; left:10px; bottom:10px; color:#fff; font-size:16px; font-weight:700; text-shadow:0 2px 8px rgba(0,0,0,.6); letter-spacing:0; }
+
+  #tilt { position:absolute; left:930px; top:-260px; width:1300px; height:1600px; transform:rotate(-14deg); display:flex; gap:24px; }
+  .col { flex:1; display:flex; flex-direction:column; gap:24px; }
+  .col img { width:100%; height:420px; object-fit:cover; border-radius:26px; }
+
+  #fin { display:flex; flex-direction:column; align-items:center; justify-content:center; }
+  #lrow { display:flex; align-items:center; gap:30px; }
+  #licon { width:140px; height:140px; border-radius:38px; background:linear-gradient(150deg,#5b8cff,#2f6bff 55%,#1d4fe0); display:flex; align-items:center; justify-content:center; box-shadow:0 26px 60px rgba(47,107,255,.35); }
+  #lword { font-size:150px; font-weight:800; letter-spacing:-.05em; }
+  #ltag { margin-top:18px; font-size:34px; font-weight:600; }
+  #cta { margin-top:40px; display:flex; align-items:center; gap:24px; font-size:22px; letter-spacing:0; }
+  #btn { padding:18px 34px; border-radius:30px; background:var(--blue); color:#fff; font-weight:700; }
+  #ripple { position:absolute; width:80px; height:80px; margin:-40px 0 0 -40px; border-radius:50%; border:3px solid var(--blue); }
+  #cursor { position:absolute; left:0; top:0; width:34px; height:34px; z-index:50; }
+</style>
+</head>
+<body>
+<div class="stage" id="stage">
+  <div class="blob" id="b0" style="width:900px;height:500px;background:#c8f3e4;left:200px;top:-200px"></div>
+  <div class="blob" id="b1" style="width:900px;height:500px;background:#d3e3ff;left:900px;top:820px"></div>
+  <div class="blob" id="b2" style="width:600px;height:400px;background:#e6dcff;left:1400px;top:-100px"></div>
+
+  <div class="layer" id="s1"><div id="pill"></div>
+    <div id="head" class="h"><div class="l"><span>Deja que</span><span id="avs"><img src="fotos/c01.jpg" alt=""><img src="fotos/c04.jpg" alt=""><img src="fotos/c02.jpg" alt=""><img src="fotos/c06.jpg" alt=""></span><span>creadores IA</span></div>
+      <div class="l"><span>promocionen tu</span><span id="swap"><div id="swapIn"><span>app</span><span>producto</span><span>marca</span></div></span></div></div>
+  </div>
+
+  <div class="layer" id="s2"><div class="lt h" id="t2">Conoce a tu<br>creador IA.</div>
+    <div id="reel"><div id="reelIn"></div></div><div id="tagc"><i></i>@sofi.ia · 2.1 M seguidores</div></div>
+
+  <div class="layer" id="s3"><div id="st3" class="h">Slideshows y videos de reacción.</div></div>
+
+  <div class="layer" id="s4"><div class="lt h" id="t4" style="top:330px">Publica en<br>Reels, Shorts<br>y Stories.</div>
+    <div class="icons" id="ic4"></div></div>
+
+  <div class="layer" id="s5"><div class="lt h" id="t5">Aprende qué<br>funciona.</div>
+    <div id="chart"><small>Vistas · últimos 30 días</small><div id="views">0</div>
+      <svg width="640" height="190" viewBox="0 0 640 190"><defs><linearGradient id="ga" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f6bff" stop-opacity=".18"/><stop offset="1" stop-color="#2f6bff" stop-opacity="0"/></linearGradient></defs>
+        <path id="area" d="M0 170 C 80 165, 140 160, 200 150 S 330 140, 400 110 S 540 60, 640 18 L640 190 L0 190 Z" fill="url(#ga)"/>
+        <path id="line" d="M0 170 C 80 165, 140 160, 200 150 S 330 140, 400 110 S 540 60, 640 18" fill="none" stroke="#2f6bff" stroke-width="5" stroke-linecap="round"/>
+        <circle id="dotc" r="9" fill="#fff" stroke="#2f6bff" stroke-width="4" cx="640" cy="18"/></svg>
+      <div class="th"><div id="th0"><img class="cover" src="fotos/c05.jpg" alt=""><b style="background:#ff4d4f">✕</b><span>1.2K</span></div>
+        <div id="th1"><img class="cover" src="fotos/c09.jpg" alt=""><b style="background:#ff4d4f">✕</b><span>2.4K</span></div>
+        <div id="th2"><img class="cover" src="fotos/c01.jpg" alt=""><b style="background:#1aa35c">↑</b><span>41.6K</span></div></div></div></div>
+
+  <div class="layer" id="s6"><div id="tilt"></div><div class="lt h" id="t6">Nunca grabas<br>ni editas.</div></div>
+
+  <div class="layer" id="fin"><div id="lrow"><div id="licon"><svg width="76" height="76" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h4l3-7 4 14 3-7h6"/></svg></div><div id="lword">Pulso</div></div>
+    <div id="ltag">Tu marketing en <span class="muted">piloto automático.</span></div>
+    <div id="cta"><span id="btn">Empieza gratis →</span><span class="muted">pulso.ai</span></div></div>
+  <div id="ripple"></div>
+  <svg id="cursor" viewBox="0 0 24 24"><path d="M4 2l16 9.5-7 1.6-3.8 6.4z" fill="#12141a" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/></svg>
+</div>
+
+<script>
+const DUR = 30;
+const C = x => x < 0 ? 0 : x > 1 ? 1 : x, P = (t, a, b) => C((t - a) / (b - a)), L = (a, b, k) => a + (b - a) * k;
+const E = { o3: x => 1 - Math.pow(1 - x, 3), o5: x => 1 - Math.pow(1 - x, 5), io3: x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2,
+  io5: x => x < .5 ? 16 * x ** 5 : 1 - Math.pow(-2 * x + 2, 5) / 2, back: x => { const c = 1.7; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); } };
+const W = (t, a, b, f = .4) => Math.min(P(t, a, a + f), 1 - P(t, b - f, b));
+const $ = id => document.getElementById(id), S = (el, o) => Object.assign(el.style, o);
+const show = (el, v) => { el.style.opacity = v; el.style.display = v > 0 ? '' : 'none'; };
+const cf = i => `fotos/c${String(i % 12 + 1).padStart(2, '0')}.jpg`, vf = i => `fotos/v${String(i % 12 + 1).padStart(2, '0')}.jpg`;
+
+for (let i = 0; i < 6; i++) $('reelIn').insertAdjacentHTML('beforeend', `<img src="${cf(i + 2)}" alt="">`);
+const CAPS = ['5 hábitos que cambiaron mi mañana', 'probé esto por 7 días 😳', '¿me dices que esta app es gratis??', 'mi rutina de domingo', 'lo que nadie te cuenta'];
+const TAGS = ['slideshow', 'reacción', 'reacción', 'slideshow', 'reacción'];
+for (let i = 0; i < 5; i++) $('s3').insertAdjacentHTML('beforeend', `<div class="pc" id="f${i}"><div class="s"><img class="cover" src="${cf(i * 2 + 1)}" alt=""><span class="tag">${TAGS[i]}</span><div class="cap">${CAPS[i]}</div></div></div>`);
+for (let i = 0; i < 3; i++) $('s4').insertAdjacentHTML('beforeend', `<div class="pc" id="g${i}"><div class="s"><img class="cover" src="${cf(i * 3 + 4)}" alt=""><div class="cap">${CAPS[(i + 2) % 5]}</div></div></div><div class="pub" id="pb${i}">✓ publicado</div>`);
+[['<path d="M8 5l11 7-11 7z" fill="#fff"/>'], ['<rect x="4" y="4" width="16" height="16" rx="5" fill="none" stroke="#fff" stroke-width="2"/><circle cx="12" cy="12" r="3.6" fill="none" stroke="#fff" stroke-width="2"/>'], ['<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z" fill="#fff"/>']]
+  .forEach(([p]) => $('ic4').insertAdjacentHTML('beforeend', `<span><svg width="40" height="40" viewBox="0 0 24 24">${p}</svg></span>`));
+for (let c = 0; c < 3; c++) { const col = document.createElement('div'); col.className = 'col';
+  for (let i = 0; i < 8; i++) col.insertAdjacentHTML('beforeend', `<img src="${(i + c) % 3 === 0 ? cf(i + c * 3) : vf(i * 3 + c)}" alt="">`); $('tilt').appendChild(col); }
+const lineLen = $('line').getTotalLength();
+let SW = [190, 460, 400];
+document.fonts.ready.then(() => { SW = [...$('swapIn').children].map(s => { s.style.display = 'inline-block'; const w = s.offsetWidth + 6; s.style.display = ''; return w; }); });
+
+function rise(el, t, a, d = 60) { const k = E.o5(P(t, a, a + .8)); S(el, { opacity: P(t, a, a + .3), transform: `translateY(${(1 - k) * d}px)` }); }
+
+function render(t) {
+  $('b0').style.transform = `translate(${Math.sin(t * .3) * 120}px,${Math.cos(t * .25) * 40}px)`;
+  $('b1').style.transform = `translate(${Math.cos(t * .27) * 140}px,${Math.sin(t * .3) * 50}px)`;
+  $('b2').style.transform = `translate(${Math.sin(t * .2 + 1) * 100}px,0)`;
+
+  // 1. píldora → titular
+  const s1 = W(t, 0, 7.5, .4); show($('s1'), t < .1 ? 1 : s1);
+  if (t < 7.5) {
+    const pin = E.back(P(t, .1, .8)), pw = E.io5(P(t, 1.7, 2.5));
+    S($('pill'), { transform: `translateY(${(1 - pin) * 200 + Math.sin(t * 3) * 6 * (1 - pw)}px) scaleX(${L(1, 4.2, pw)}) scaleY(${L(1, 3.4, pw)})`, opacity: 1 - P(t, 2.2, 2.6) });
+    const hd = $('head').children;
+    [...hd].forEach((l, i) => { const a = 2.3 + i * .25, k = E.o5(P(t, a, a + .8)); S(l, { opacity: P(t, a, a + .3), transform: `translateY(${(1 - k) * 50}px)`, filter: `blur(${(1 - k) * 10}px)` }); });
+    [...$('avs').children].forEach((im, i) => { const k = E.back(P(t, 2.7 + i * .1, 3.2 + i * .1)); im.style.transform = `scale(${k})`; });
+    const sw = E.io5(P(t, 4.2, 4.6)) + E.io5(P(t, 5.6, 6.0));
+    $('swapIn').style.transform = `translateY(${-sw * 120}px)`;
+    $('swap').style.width = L(L(SW[0], SW[1], E.io5(P(t, 4.2, 4.6))), SW[2], E.io5(P(t, 5.6, 6.0))) + 'px';
+    [...$('swapIn').children].forEach((s, i) => s.style.color = i === 2 ? (t > 6.2 ? 'var(--blue)' : '#12141a') : '#a7adba');
+  }
+  // 2. creador IA
+  const s2 = W(t, 7.3, 11.3, .4); show($('s2'), s2);
+  if (s2 > 0) {
+    rise($('t2'), t, 7.5);
+    const rin = E.o5(P(t, 7.5, 8.4)); S($('reel'), { transform: `translateY(${(1 - rin) * 200}px) rotate(${L(6, 2, rin)}deg)` });
+    const steps = [8.6, 9.4, 10.2].reduce((m, a) => m + E.io5(P(t, a, a + .45)), 0);
+    $('reelIn').style.transform = `translateY(${-steps * 860}px)`;
+    $('reelIn').style.filter = `blur(${[8.6, 9.4, 10.2].some(a => t > a + .1 && t < a + .35) ? 4 : 0}px)`;
+    rise($('tagc'), t, 8.2, 30);
+  }
+  // 3. abanico de teléfonos
+  const s3 = W(t, 11.1, 15.3, .4); show($('s3'), s3);
+  if (s3 > 0) {
+    rise($('st3'), t, 11.2, 40);
+    for (let i = 0; i < 5; i++) { const o = i - 2, a = 11.5 + Math.abs(o) * .12, k = E.o5(P(t, a, a + .9)), sp = E.io3(P(t, 11.9, 12.8));
+      S($('f' + i), { left: 960 - 125 + o * L(60, 290, sp) + 'px', top: L(1150, 380 + Math.abs(o) * 34 - (o === 0 ? 30 : 0), k) + 'px', zIndex: 10 - Math.abs(o),
+        transform: `rotate(${o * L(2, 8, sp)}deg) scale(${o === 0 ? 1.12 : 1})` }); }
+  }
+  // 4. publica en todas
+  const s4 = W(t, 15.1, 19.1, .4); show($('s4'), s4);
+  if (s4 > 0) {
+    rise($('t4'), t, 15.3);
+    [...$('ic4').children].forEach((s, i) => s.style.transform = `scale(${E.back(P(t, 15.8 + i * .12, 16.3 + i * .12))})`);
+    [[1000, 300, -5], [1280, 240, 0], [1560, 300, 5]].forEach(([x, y, r], i) => { const k = E.o5(P(t, 15.5 + i * .18, 16.5 + i * .18));
+      S($('g' + i), { left: L(2000, x, k) + 'px', top: y + Math.sin(t * 1.2 + i) * 8 + 'px', transform: `rotate(${r}deg) scale(${i === 1 ? 1.08 : 1})`, zIndex: i === 1 ? 5 : 1 });
+      const pk = E.back(P(t, 17.0 + i * .35, 17.4 + i * .35)); S($('pb' + i), { left: x + 60 + 'px', top: y - 40 + 'px', opacity: P(t, 17.0 + i * .35, 17.1 + i * .35), transform: `scale(${pk})`, zIndex: 9 }); });
+  }
+  // 5. aprende qué funciona
+  const s5 = W(t, 18.9, 23.1, .4); show($('s5'), s5);
+  if (s5 > 0) {
+    rise($('t5'), t, 19.1);
+    const ck = E.o5(P(t, 19.2, 20)); S($('chart'), { opacity: P(t, 19.2, 19.5), transform: `translateY(${(1 - ck) * 60}px)` });
+    const lk = E.io3(P(t, 19.8, 21.6)); $('line').style.strokeDasharray = lineLen; $('line').style.strokeDashoffset = lineLen * (1 - lk);
+    $('area').style.opacity = lk; const pt = $('line').getPointAtLength(lineLen * lk); $('dotc').setAttribute('cx', pt.x); $('dotc').setAttribute('cy', pt.y);
+    $('views').innerHTML = (48.2 * lk).toFixed(1) + 'K<span id="up">↑ 38%</span>'; $('up').style.opacity = P(t, 21.5, 21.8);
+    [0, 1, 2].forEach(i => { const th = $('th' + i), a = 21.6 + i * .3; th.querySelector('b').style.transform = `scale(${E.back(P(t, a, a + .4))})`;
+      th.style.opacity = i < 2 ? L(1, .45, P(t, a + .3, a + .7)) : 1; th.style.transform = i === 2 ? `scale(${L(1, 1.06, E.back(P(t, a, a + .5)))})` : ''; th.style.boxShadow = i === 2 && t > a ? '0 0 0 4px #1aa35c' : 'none'; });
+  }
+  // 6. nunca grabas
+  const s6 = W(t, 22.9, 26.9, .4); show($('s6'), s6);
+  if (s6 > 0) {
+    [...$('tilt').children].forEach((c, i) => c.style.transform = `translateY(${(i % 2 ? -1 : 1) * (t - 22.9) * 90 - (i % 2 ? 0 : 400)}px)`);
+    S($('tilt'), { opacity: P(t, 22.9, 23.4) });
+    rise($('t6'), t, 23.2);
+  }
+  // 7. marca + CTA
+  const s7 = W(t, 26.7, 30.01, .3); show($('fin'), s7);
+  if (s7 > 0) {
+    const drop = E.back(P(t, 26.8, 27.5)), slide = E.io5(P(t, 27.4, 28.0));
+    S($('licon'), { transform: `translate(${L(260, 0, slide)}px,${(1 - drop) * -300}px) rotate(${(1 - drop) * -20}deg)` });
+    S($('lword'), { opacity: P(t, 27.6, 28), clipPath: `inset(0 ${(1 - slide) * 100}% 0 0)` });
+    rise($('ltag'), t, 27.9, 20); rise($('cta'), t, 28.2, 20);
+    $('btn').style.transform = `scale(${1 - .06 * Math.sin(Math.PI * P(t, 28.9, 29.15))})`;
+  }
+  const curIn = E.io3(P(t, 28.2, 28.95)), cx = L(1300, 820, curIn), cy = L(1150, 845, curIn);
+  S($('cursor'), { opacity: t > 28.2 && t < 29.7 ? 1 : 0, transform: `translate(${cx}px,${cy}px) scale(${t > 28.9 && t < 29.1 ? .85 : 1})` });
+  const rk = P(t, 29.0, 29.6); S($('ripple'), { left: cx + 6 + 'px', top: cy + 6 + 'px', opacity: rk > 0 && rk < 1 ? (1 - rk) : 0, transform: `scale(${.3 + rk * 1.4})` });
+}
+
+const stage = $('stage');
+function fit() { stage.style.transform = `translate(-50%,-50%) scale(${Math.min(innerWidth / 1920, innerHeight / 1080)})`; }
+addEventListener('resize', fit); fit();
+const fixed = new URLSearchParams(location.search).get('t');
+if (fixed !== null) render(+fixed);
+else if (matchMedia('(prefers-reduced-motion: reduce)').matches) render(13);
+else { const t0 = performance.now(); (function tick(now) { render(((now - t0) / 1000) % DUR); requestAnimationFrame(tick); })(t0); }
+</script>
+</body>
+</html>

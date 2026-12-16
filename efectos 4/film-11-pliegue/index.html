@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pliegue — tu web, lista en un pliegue</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,500&family=Inter+Tight:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html,body { width:100%; height:100%; background:#000; overflow:hidden; }
+  :root { --sand:#f1e9dc; --ink:#2b211b; --terra:#d4572a; }
+  .stage { position:absolute; left:50%; top:50%; width:1920px; height:1080px; overflow:hidden; background:radial-gradient(ellipse at 50% 30%, #f8f2e8, #e8ddcc 80%); color:var(--ink); font-family:"Inter Tight",sans-serif; letter-spacing:-.015em; }
+  .mono { font-family:"JetBrains Mono",monospace; font-size:16px; letter-spacing:.1em; text-transform:uppercase; }
+  .serif { font-family:"Fraunces",serif; }
+  .ui { position:absolute; z-index:10; }
+
+  #hud { position:absolute; inset:0; z-index:20; pointer-events:none; }
+  #hud .mono { position:absolute; top:40px; } #hudL { left:48px; } #hudR { right:48px; }
+
+  /* prompt */
+  #prompt { left:50%; top:470px; width:880px; margin-left:-440px; height:92px; border-radius:46px; background:#fffaf2; box-shadow:0 20px 60px rgba(70,40,20,.15), inset 0 0 0 1.5px rgba(43,33,27,.12); display:flex; align-items:center; padding:0 18px 0 40px; font-size:32px; }
+  #prompt #ty { flex:1; } #prompt #cur { display:inline-block; width:3px; height:36px; background:var(--terra); vertical-align:-7px; margin-left:2px; }
+  #go { width:60px; height:60px; border-radius:50%; background:var(--ink); color:#fffaf2; display:flex; align-items:center; justify-content:center; font-size:28px; }
+  #ask { left:0; right:0; top:330px; text-align:center; font-size:76px; font-weight:500; }
+  #ask em { font-family:"Fraunces"; font-style:italic; color:var(--terra); font-weight:500; }
+
+  /* escena 3D */
+  #view { position:absolute; inset:0; perspective:2600px; perspective-origin:50% 40%; }
+  #cam { position:absolute; left:50%; top:50%; width:0; height:0; transform-style:preserve-3d; }
+  #page { position:absolute; left:-550px; top:0; width:1100px; transform-style:preserve-3d; }
+  .pn { position:absolute; left:0; width:1100px; height:270px; transform-style:preserve-3d; transform-origin:50% 0; }
+  #p0 { top:0; } .pn .pn { top:270px; }
+  .flip { position:absolute; inset:0; transform-style:preserve-3d; }
+  .face { position:absolute; inset:0; backface-visibility:hidden; overflow:hidden; padding:34px 48px; background:var(--bg); color:var(--fg); box-shadow:inset 0 0 0 1px rgba(0,0,0,.05); }
+  .face.back { transform:rotateY(180deg); }
+  .shade { position:absolute; inset:0; background:#000; pointer-events:none; opacity:0; }
+  .t1 { --bg:#fffaf2; --fg:#2b211b; --ac:#d4572a; --mut:#9b8f84; --card:#f3ebdf; --hf:"Fraunces"; }
+  .t2 { --bg:#171c33; --fg:#f2ecdf; --ac:#f2c14e; --mut:#8790b3; --card:#222a48; --hf:"Inter Tight"; }
+  .t3 { --bg:#e2e9dc; --fg:#223026; --ac:#3f6b4a; --mut:#78897b; --card:#d3dccc; --hf:"Fraunces"; }
+  .face .nav { display:flex; align-items:center; gap:30px; font-size:17px; color:var(--mut); }
+  .face .nav b { color:var(--fg); font-family:var(--hf); font-size:24px; margin-right:auto; }
+  .face .nav span.bt { background:var(--ac); color:var(--bg); padding:8px 16px; border-radius:20px; font-weight:600; }
+  .face h2 { font-family:var(--hf); font-weight:500; font-size:54px; line-height:1; letter-spacing:-.03em; margin-top:26px; width:620px; }
+  .face h2 i { color:var(--ac); }
+  .face .hero { position:absolute; right:48px; top:84px; width:330px; height:160px; border-radius:16px; background-size:cover; background-position:center; }
+  .face .row { display:flex; gap:22px; margin-top:6px; }
+  .face .ph { flex:1; height:150px; border-radius:14px; background-size:cover; background-position:center; }
+  .face .cap { display:flex; gap:22px; margin-top:12px; font-size:16px; color:var(--mut); } .face .cap span { flex:1; }
+  .face .kick { font-size:14px; color:var(--ac); font-family:"JetBrains Mono"; letter-spacing:.1em; text-transform:uppercase; margin-bottom:14px; }
+  .face .menu { display:grid; grid-template-columns:1fr 1fr; gap:12px 50px; font-size:22px; }
+  .face .menu div { display:flex; justify-content:space-between; border-bottom:1px dashed color-mix(in srgb, var(--fg) 25%, transparent); padding-bottom:10px; }
+  .face .menu div span:last-child { color:var(--ac); font-weight:600; }
+  .face .foot { display:flex; gap:40px; }
+  .face .map { width:420px; height:190px; border-radius:16px; background:var(--card); position:relative; overflow:hidden; }
+  .face .map i { position:absolute; background:color-mix(in srgb, var(--fg) 18%, transparent); }
+  .face .pin { position:absolute; left:200px; top:70px; width:34px; height:34px; border-radius:50% 50% 50% 0; transform:rotate(-45deg); background:var(--ac); }
+  .face .info { font-size:20px; line-height:1.7; }
+  .face .info b { font-family:var(--hf); font-size:32px; display:block; margin-bottom:8px; font-weight:500; }
+
+  .lbl { position:absolute; z-index:11; display:flex; align-items:center; gap:12px; background:#2b211b; color:#fffaf2; padding:12px 20px; border-radius:30px; font-size:22px; white-space:nowrap; }
+  .lbl i { width:10px; height:10px; border-radius:50%; background:var(--terra); }
+  #h2t { left:120px; top:120px; font-size:72px; font-weight:500; line-height:1; }
+  #h2t em { font-family:"Fraunces"; font-style:italic; color:var(--terra); }
+  .chip { position:absolute; z-index:11; left:120px; top:290px; padding:14px 24px; border-radius:30px; background:#fffaf2; box-shadow:0 10px 30px rgba(70,40,20,.12); font-size:26px; }
+  .chip::before { content:"✦ "; color:var(--terra); }
+  #plane { position:absolute; left:0; top:0; width:220px; height:140px; margin:-70px 0 0 -110px; z-index:9; }
+  #trail { position:absolute; left:0; top:0; z-index:8; overflow:visible; }
+  #logo { left:0; right:0; top:360px; text-align:center; font-family:"Fraunces"; font-size:230px; font-weight:500; letter-spacing:-.04em; perspective:900px; }
+  #logo span { display:inline-block; transform-origin:50% 100%; background:linear-gradient(115deg, #2b211b 0 52%, #5a463a 52% 100%); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  #logo span.d { background:linear-gradient(115deg, #d4572a 0 52%, #a8401c 52% 100%); -webkit-background-clip:text; background-clip:text; }
+  #tag { left:0; right:0; top:680px; text-align:center; font-size:48px; }
+  #tag em { font-family:"Fraunces"; font-style:italic; color:var(--terra); }
+  #url { left:0; right:0; top:780px; text-align:center; color:#8b7d70; }
+</style>
+</head>
+<body>
+<div class="stage" id="stage">
+  <div class="ui" id="ask">¿Qué web <em>necesitas?</em></div>
+  <div class="ui" id="prompt"><div id="ty"><span id="tyt"></span><span id="cur"></span></div><div id="go">↵</div></div>
+
+  <div id="view"><div id="cam"><div id="page"></div></div></div>
+
+  <div class="lbl" id="la"><i></i>Portada lista</div>
+  <div class="lbl" id="lb"><i></i>Galería con tus fotos</div>
+  <div class="lbl" id="lc"><i></i>Menú con precios</div>
+  <div class="lbl" id="ld"><i></i>Horario y mapa</div>
+  <div class="ui" id="h2t">Cambia el estilo<br>con <em>una frase.</em></div>
+  <div class="chip" id="ch1">modo noche, más moderno</div>
+  <div class="chip" id="ch2">más natural, tonos verdes</div>
+  <div class="ui" id="h4t" style="left:0;right:0;top:120px;text-align:center;font-size:72px;font-weight:500">Y cuando esté lista, <span class="serif" style="font-style:italic;color:#d4572a">a volar.</span></div>
+
+  <svg id="trail" width="1920" height="1080"><path id="tr" fill="none" stroke="#2b211b" stroke-width="3" stroke-dasharray="2 14" stroke-linecap="round"/></svg>
+  <svg id="plane" viewBox="0 0 220 140"><path d="M4 70 L216 8 L92 86 Z" fill="#fffaf2" stroke="#2b211b" stroke-width="3" stroke-linejoin="round"/><path d="M92 86 L216 8 L120 132 Z" fill="#e9dccb" stroke="#2b211b" stroke-width="3" stroke-linejoin="round"/><path d="M92 86 L104 112 L120 132" fill="none" stroke="#2b211b" stroke-width="3"/></svg>
+
+  <div class="ui" id="logo"></div>
+  <div class="ui" id="tag">Tu web, lista <em>en un pliegue.</em></div>
+  <div class="ui mono" id="url">describe · despliega · publica — pliegue.app</div>
+
+  <div id="hud"><span class="mono" id="hudL">Pliegue — creador de webs</span><span class="mono" id="hudR">borrador 01</span></div>
+</div>
+
+<script>
+const DUR = 30;
+const C = x => x < 0 ? 0 : x > 1 ? 1 : x, P = (t, a, b) => C((t - a) / (b - a)), L = (a, b, k) => a + (b - a) * k;
+const E = { o3: x => 1 - Math.pow(1 - x, 3), o5: x => 1 - Math.pow(1 - x, 5), io3: x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2,
+  back: x => { const c = 1.7; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); } };
+const $ = id => document.getElementById(id), S = (el, o) => Object.assign(el.style, o);
+const show = (el, v) => { el.style.opacity = v; el.style.display = v > 0 ? '' : 'none'; };
+const rise = (el, t, a, d = 50) => { const k = E.o5(P(t, a, a + .8)); S(el, { opacity: P(t, a, a + .3), transform: `translateY(${(1 - k) * d}px)`, filter: `blur(${(1 - k) * 8}px)` }); };
+
+// contenido de cada panel de la web (se repite por tema)
+const F = n => `fotos/pan${n}.jpg`;
+const CONTENT = [
+  `<div class="nav"><b>Huerta Viva</b><span>Menú</span><span>Galería</span><span>Visítanos</span><span class="bt">Reservar</span></div>
+   <h2>Cocina de temporada, <i>del huerto a tu mesa.</i></h2><div class="hero" style="background-image:url(${F(2)})"></div>`,
+  `<div class="kick">galería</div><div class="row"><div class="ph" style="background-image:url(${F(1)})"></div><div class="ph" style="background-image:url(${F(3)})"></div><div class="ph" style="background-image:url(${F(4)})"></div></div>
+   <div class="cap"><span>Verduras del día</span><span>Fresas de la sierra</span><span>Postres de frutos rojos</span></div>`,
+  `<div class="kick">menú de hoy</div><div class="menu"><div><span>Ensalada de huerto</span><span>$145</span></div><div><span>Crema de calabaza</span><span>$120</span></div>
+   <div><span>Tacos de setas</span><span>$165</span></div><div><span>Pescado a la talla</span><span>$240</span></div><div><span>Tarta de fresa</span><span>$95</span></div><div><span>Agua de temporada</span><span>$45</span></div></div>`,
+  `<div class="foot"><div class="map"><i style="left:0;right:0;top:80px;height:10px"></i><i style="left:150px;top:0;bottom:0;width:10px"></i><i style="left:0;right:0;top:150px;height:6px"></i><i style="left:300px;top:0;bottom:0;width:6px"></i><span class="pin"></span></div>
+   <div class="info"><b>Visítanos</b>Mar–Dom · 13:00 a 22:00<br>Calle de los Olivos 24, Centro<br><span style="color:var(--ac);font-weight:600">Reservar mesa →</span></div></div>`];
+// paneles anidados: cada uno cuelga del borde inferior del anterior (bisagra)
+let host = $('page');
+CONTENT.forEach((c, i) => {
+  const p = document.createElement('div'); p.className = 'pn'; p.id = 'p' + i;
+  p.innerHTML = `<div class="flip" id="f${i}"><div class="face front t1" id="fr${i}">${c}</div><div class="face back t2">${c}</div></div><div class="shade" id="sh${i}"></div>`;
+  host.appendChild(p); host = p;
+});
+'pliegue'.split('').forEach((c, i) => $('logo').insertAdjacentHTML('beforeend', `<span class="${i === 6 ? 'd' : ''}">${c}</span>`));
+const TYPED = 'una web para mi restaurante de cocina de temporada';
+
+// estado de doblez: 1 = doblado en acordeón, 0 = extendido
+function fold(t) {
+  return [0, 1, 2, 3].map(i => i === 0 ? 0 : Math.max(1 - E.io3(P(t, 4.5 + (i - 1) * .45, 5.7 + (i - 1) * .45)), E.io3(P(t, 19.2 + (3 - i) * .35, 20.4 + (3 - i) * .35))));
+}
+
+function render(t) {
+  $('hudR').textContent = t < 4.4 ? 'borrador 01' : t < 14 ? 'generado en 40 s' : t < 19 ? 'tema ' + (t < 16.3 ? '01' : t < 17.6 ? '02' : '03') : 'publicado';
+
+  // 1 — prompt
+  const on1 = t < 5.0; show($('prompt'), on1 ? 1 : 0); show($('ask'), on1 ? 1 : 0);
+  if (on1) {
+    rise($('ask'), t, .2, 40);
+    const n = Math.floor(C((t - 1.0) / 2.2) * TYPED.length); $('tyt').textContent = TYPED.slice(0, n);
+    $('cur').style.opacity = Math.floor(t * 3) % 2 || n < TYPED.length ? 1 : 0;
+    const pr = E.io3(P(t, 3.7, 4.6)), pk = t > 3.4 && t < 3.6 ? .9 : 1;
+    S($('prompt'), { opacity: P(t, .5, .8) * (1 - pr), transform: `scale(${L(1, .3, pr)}) translateY(${(1 - E.o5(P(t, .5, 1.2))) * 30}px)` });
+    $('go').style.transform = `scale(${pk})`; $('go').style.background = t > 3.4 ? '#d4572a' : '#2b211b';
+    $('ask').style.opacity = Math.min(P(t, .2, .5), 1 - P(t, 3.6, 4.0));
+  }
+
+  // 2–4 — la web en 3D
+  const onP = t >= 3.9 && t < 21.6; show($('view'), onP ? 1 : 0);
+  if (onP) {
+    const fd = fold(t);
+    const A = [0, 179.4, -179.4, 179.4];
+    for (let i = 1; i < 4; i++) { $('p' + i).style.transform = `rotateX(${A[i] * fd[i]}deg)`; $('sh' + i).style.opacity = .35 * Math.sin(Math.PI * fd[i]); }
+    // cámara: entra pequeña → baja recorriendo la web → de frente para los temas → se vuelve a doblar
+    const k1 = E.io3(P(t, 3.9, 5.6)), k2 = E.io3(P(t, 7.2, 13.2)), k3 = E.io3(P(t, 13.4, 14.6)), k4 = E.io3(P(t, 19.0, 21.0));
+    const rx = L(L(L(60, 52, k1), 40, k2), 12, k3), rz = L(L(L(-30, -20, k1), -10, k2), 0, k3) + L(0, 25, k4);
+    const sc = L(L(L(L(.15, .95, k1), 1.12, k2), .78, k3), .2, k4);
+    const ty = L(L(L(-140, -260, k1), -690, k2), -560, k3) + L(0, 400, k4) * (1 - fd[3] * 0);
+    const pageH = 270 * (1 + 3 * (1 - Math.max(fd[1], fd[2], fd[3])));
+    $('cam').style.transform = `translate(${L(0, 250, k3) * (1 - k4)}px, ${L(0, -220, k4)}px) scale(${sc}) rotateX(${rx}deg) rotateZ(${rz + L(0, -10, k4)}deg) translateY(${ty * (1 - k4) + -135 * k4}px)`;
+    $('view').style.opacity = P(t, 3.9, 4.2) * (1 - P(t, 21.2, 21.6));
+    // cambio de tema: cada panel voltea en Y, escalonado
+    for (let i = 0; i < 4; i++) {
+      const a1 = E.io3(P(t, 15.2 + i * .12, 16.0 + i * .12)), a2 = E.io3(P(t, 16.7 + i * .12, 17.5 + i * .12)), a = 180 * (a1 + a2);
+      $('f' + i).style.transform = `rotateY(${a}deg)`;
+      $('fr' + i).className = 'face front ' + (a >= 180 ? 't3' : 't1');
+    }
+  }
+  [['la', 7.6, 560, 250], ['lb', 9.0, 1310, 420], ['lc', 10.5, 470, 600], ['ld', 12.0, 1260, 760]].forEach(([id, a, x, y]) => {
+    const k = E.back(P(t, a, a + .5)); S($(id), { left: x + 'px', top: y + 'px', opacity: Math.min(P(t, a, a + .15), 1 - P(t, 13.4, 13.8)), transform: `scale(${k})`, display: t > a && t < 13.8 ? '' : 'none' });
+  });
+  const on3 = t >= 14.4 && t < 19.2;
+  show($('h2t'), on3 ? 1 : 0); if (on3) { rise($('h2t'), t, 14.4, 40); $('h2t').style.opacity = Math.min(P(t, 14.4, 14.7), 1 - P(t, 18.8, 19.2)); }
+  [['ch1', 14.8, 16.4], ['ch2', 16.4, 18.0]].forEach(([id, a, b]) => { const v = Math.min(P(t, a, a + .3), 1 - P(t, b - .2, b)); show($(id), v > 0 && t < 19 ? v : 0); $(id).style.transform = `translateY(${(1 - E.back(P(t, a, a + .5))) * 30}px)`; });
+
+  // 5 — avión de papel
+  const on5 = t >= 19.6 && t < 26.2; show($('h4t'), on5 ? 1 : 0);
+  if (on5) rise($('h4t'), t, 19.6, 40), $('h4t').style.opacity = Math.min(P(t, 19.6, 19.9), 1 - P(t, 25.6, 26.0));
+  const pl = P(t, 21.2, 25.4), onPl = t >= 21.1 && t < 25.6; show($('plane'), onPl ? 1 : 0); show($('trail'), t >= 21.1 && t < 26.0 ? 1 : 0);
+  if (t >= 21.1 && t < 26.0) {
+    const pt = u => { const x = L(960, 2200, u) - 500 * Math.sin(u * Math.PI * 1.2), y = 640 - 380 * Math.sin(u * Math.PI) + 160 * Math.sin(u * Math.PI * 2.2); return [x, y]; };
+    const u = E.io3(pl), [x, y] = pt(u), [x2, y2] = pt(Math.min(1, u + .01));
+    const ang = Math.atan2(y2 - y, x2 - x) * 180 / Math.PI;
+    S($('plane'), { left: x + 'px', top: y + 'px', transform: `rotate(${ang + 8}deg) scale(${L(.4, 1, E.back(P(t, 21.1, 21.7)))})` });
+    let d = ''; for (let k = 0; k <= 60; k++) { const q = u * k / 60, [a, b] = pt(q); d += (k ? ' L' : 'M') + a.toFixed(1) + ' ' + b.toFixed(1); } $('tr').setAttribute('d', d);
+    $('trail').style.opacity = 1 - P(t, 25.4, 26.0);
+  }
+
+  // 6 — logo que se despliega como papel
+  const on6 = t >= 25.6; show($('logo'), on6 ? 1 : 0); show($('tag'), on6 ? 1 : 0); show($('url'), on6 ? 1 : 0);
+  if (on6) {
+    [...$('logo').children].forEach((s, i) => { const k = E.back(P(t, 25.7 + i * .09, 26.4 + i * .09)); S(s, { transform: `rotateX(${(1 - k) * 95}deg)`, opacity: P(t, 25.7 + i * .09, 25.8 + i * .09) }); });
+    rise($('tag'), t, 26.9, 30); rise($('url'), t, 27.4, 20);
+  }
+}
+
+const stage = $('stage');
+function fit() { stage.style.transform = `translate(-50%,-50%) scale(${Math.min(innerWidth / 1920, innerHeight / 1080)})`; }
+addEventListener('resize', fit); fit();
+document.fonts.ready.then(() => {
+  const fixed = new URLSearchParams(location.search).get('t');
+  if (fixed !== null) render(+fixed);
+  else if (matchMedia('(prefers-reduced-motion: reduce)').matches) render(29);
+  else { const t0 = performance.now(); (function tick(now) { render(((now - t0) / 1000) % DUR); requestAnimationFrame(tick); })(t0); }
+});
+</script>
+</body>
+</html>

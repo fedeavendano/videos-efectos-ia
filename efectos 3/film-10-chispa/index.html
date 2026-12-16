@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chispa — de una idea a mil</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html,body { width:100%; height:100%; background:#000; overflow:hidden; }
+  :root { --cream:#f5efe2; --plum:#3a1442; --pink:#ff3d8b; --butter:#ffd84d; }
+  .stage { position:absolute; left:50%; top:50%; width:1920px; height:1080px; overflow:hidden; background:var(--cream); color:var(--plum); font-family:"Bowlby One",sans-serif; }
+  .layer { position:absolute; inset:0; z-index:0; }
+  .mono { font-family:"DM Mono",monospace; font-size:18px; letter-spacing:.12em; text-transform:uppercase; }
+  #world { position:absolute; left:0; top:0; width:11000px; height:1700px; transform-origin:0 0;
+           background-image:radial-gradient(circle, rgba(58,20,66,.13) 2.2px, transparent 2.6px); background-size:64px 64px; }
+  #wsvg { position:absolute; left:0; top:0; overflow:visible; }
+  .w { position:absolute; white-space:nowrap; line-height:.9; transform-origin:0 100%; }
+  .ball { position:absolute; width:64px; height:64px; margin:-32px 0 0 -32px; border-radius:50%; z-index:4; }
+  .ball::after { content:""; position:absolute; left:14px; top:12px; width:16px; height:12px; border-radius:50%; background:rgba(255,255,255,.55); }
+  .ball i { position:absolute; left:28px; top:4px; width:8px; height:8px; border-radius:50%; background:rgba(58,20,66,.35); }
+  .dom { position:absolute; width:34px; height:200px; margin-left:-17px; border-radius:6px; background:var(--plum); transform-origin:100% 100%; }
+  .card { position:absolute; width:140px; height:140px; perspective:600px; }
+  .card div { position:absolute; inset:0; border-radius:18px; backface-visibility:hidden; display:flex; align-items:center; justify-content:center; }
+  .card .f { background:var(--cream); box-shadow:inset 0 0 0 4px var(--plum); }
+  .card .b { background:var(--pink); transform:rotateY(180deg); }
+  .card .b span { width:46px; height:46px; border-radius:50%; background:var(--butter); box-shadow:0 26px 0 -12px var(--plum); }
+  #door { position:absolute; left:6160px; top:760px; width:1200px; height:720px; background:var(--plum); border-radius:20px; color:var(--cream); display:flex; align-items:center; justify-content:center; z-index:3; }
+
+  #hud { position:absolute; inset:0; z-index:20; pointer-events:none; }
+  #hud .mono { position:absolute; }
+  #hudL { left:48px; top:40px; } #hudR { right:48px; top:40px; }
+
+  #s2 { background:var(--plum); color:var(--cream); }
+  .big { position:absolute; left:0; right:0; text-align:center; font-size:250px; line-height:.86; }
+  #s3 { background:var(--cream); }
+  #logo { position:absolute; left:0; right:0; top:290px; text-align:center; font-size:300px; line-height:1; }
+  #tag { position:absolute; left:0; right:0; top:700px; text-align:center; font-size:56px; }
+  #url { position:absolute; left:0; right:0; top:800px; text-align:center; opacity:.7; }
+</style>
+</head>
+<body>
+<div class="stage" id="stage">
+  <div class="layer" id="s1">
+    <div id="world">
+      <svg id="wsvg" width="11000" height="1700">
+        <g stroke="#3a1442" stroke-width="16" stroke-linecap="round" fill="none">
+          <path d="M300 380 L1000 640 L1700 640"/>
+          <path d="M1990 730 L2050 650 L2110 730 Z" fill="#3a1442" stroke-width="6"/>
+          <path d="M2860 395 L3700 600"/>
+          <path d="M3800 800 L4400 860"/><path d="M4480 1000 L5080 1060"/><path d="M5160 1140 L5760 1200"/>
+          <path d="M7450 900 L8900 1300 L9620 1300 L9900 1150"/>
+          <circle cx="9300" cy="1090" r="210"/>
+          <path d="M5930 380 L5930 380" id="ropeA"/>
+        </g>
+        <g stroke="#3a1442" stroke-width="6" fill="none" opacity=".55">
+          <path d="M700 530 L700 1500 M1300 640 L1300 1500 M3300 500 L3300 1500 M4100 830 L4100 1500 M4780 1030 L4780 1500 M5460 1170 L5460 1500 M8200 1095 L8200 1500 M9100 1300 L9100 1500 M9500 1300 L9500 1500"/>
+          <path d="M-200 1500 L11200 1500"/>
+        </g>
+        <line x1="3790" y1="200" x2="3790" y2="420" stroke="#3a1442" stroke-width="6"/>
+        <g id="bell"><path d="M3730 520 C 3730 440, 3760 410, 3790 410 C 3820 410, 3850 440, 3850 520 L 3870 545 L 3710 545 Z" fill="#ffd84d" stroke="#3a1442" stroke-width="8" stroke-linejoin="round"/></g>
+        <g id="rings" fill="none" stroke="#ff3d8b" stroke-width="6"><circle id="rg0" cx="3790" cy="480" r="0"/><circle id="rg1" cx="3790" cy="480" r="0"/></g>
+        <rect id="plank" x="1860" y="634" width="380" height="16" rx="8" fill="#3a1442"/>
+        <circle cx="6000" cy="640" r="44" fill="#f5efe2" stroke="#3a1442" stroke-width="10"/><circle cx="6750" cy="640" r="44" fill="#f5efe2" stroke="#3a1442" stroke-width="10"/>
+        <path id="rope" fill="none" stroke="#3a1442" stroke-width="6"/>
+        <g id="bucket"><path d="M5862 1380 L5998 1380 L5980 1500 L5880 1500 Z" fill="#ff3d8b" stroke="#3a1442" stroke-width="8" stroke-linejoin="round"/></g>
+      </svg>
+      <div id="doms"></div>
+      <div id="cards"></div>
+      <div id="door"><span class="mono" style="font-size:26px">ideas guardadas ↑</span></div>
+      <div id="words"></div>
+      <div class="ball" id="bA" style="background:#ff3d8b"><i></i></div>
+      <div class="ball" id="bB" style="background:#ffd84d"><i></i></div>
+      <div class="ball" id="bC" style="background:#ff3d8b"><i></i></div>
+    </div>
+  </div>
+  <div class="layer" id="s2"><div class="big" id="b1" style="top:170px">DE UNA</div><div class="big" id="b2" style="top:390px">IDEA</div><div class="big" id="b3" style="top:610px;color:#ffd84d">A MIL.</div></div>
+  <div class="layer" id="s3">
+    <div id="logo">ch<span id="ii">ı</span>spa</div>
+    <div class="ball" id="bL" style="background:#ff3d8b;width:58px;height:58px;margin:-29px 0 0 -29px"><i></i></div>
+    <div id="tag">lluvia de ideas <span style="color:#ff3d8b">para equipos.</span></div>
+    <div class="mono" id="url">una chispa enciende otra — chispa.team</div>
+  </div>
+  <div id="hud"><span class="mono" id="hudL">Chispa — reacción en cadena</span><span class="mono" id="hudR">toma única</span></div>
+</div>
+
+<script>
+const DUR = 30;
+const C = x => x < 0 ? 0 : x > 1 ? 1 : x, P = (t, a, b) => C((t - a) / (b - a)), L = (a, b, k) => a + (b - a) * k;
+const E = { o3: x => 1 - Math.pow(1 - x, 3), o5: x => 1 - Math.pow(1 - x, 5), io3: x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2,
+  back: x => { const c = 2.2; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); } };
+const $ = id => document.getElementById(id), S = (el, o) => Object.assign(el.style, o);
+const show = (el, v) => { el.style.opacity = v; el.style.display = v > 0 ? '' : 'none'; };
+const rise = (el, t, a, d = 50) => { const k = E.o5(P(t, a, a + .8)); S(el, { opacity: P(t, a, a + .3), transform: `translateY(${(1 - k) * d}px)`, filter: `blur(${(1 - k) * 8}px)` }); };
+const R = Math.PI / 180;
+
+// trayectorias por tramos: fall (cae), line (rueda, acelera), lin (constante), arc (salto), loop (rizo)
+function seg(t, list, rest) {
+  for (const [a, b, ty, p] of list) {
+    if (t < a || t > b) continue; const u = P(t, a, b);
+    if (ty === 'fall') return { x: L(p[0], p[2], u), y: L(p[1], p[3], u * u) };
+    if (ty === 'line') { const k = .45 * u + .55 * u * u; return { x: L(p[0], p[2], k), y: L(p[1], p[3], k) }; }
+    if (ty === 'lin') return { x: L(p[0], p[2], u), y: L(p[1], p[3], u) };
+    if (ty === 'arc') return { x: L(p[0], p[2], u), y: L(p[1], p[3], u) - 4 * p[4] * u * (1 - u) };
+    if (ty === 'loop') { const f = (90 - 360 * E.io3(u)) * R; return { x: p[0] + p[2] * Math.cos(f), y: p[1] + p[2] * Math.sin(f) }; }
+  }
+  return null;
+}
+const PATH_A = [[.3, .8, 'fall', [330, -80, 330, 359]], [.8, 1.9, 'line', [330, 359, 1000, 608]], [1.9, 2.1, 'lin', [1000, 608, 1063, 608]], [2.1, 2.5, 'lin', [1063, 608, 1035, 608]]];
+const PIV = [2050, 650], plankPt = a => [PIV[0] + 160 * Math.cos(a * R) + 38 * Math.sin(a * R), PIV[1] + 160 * Math.sin(a * R) - 38 * Math.cos(a * R)];
+const LAUNCH = plankPt(-14);
+const PATH_B = [[3.55, 4.55, 'arc', [LAUNCH[0], LAUNCH[1], 2900, 373, 420]], [4.55, 5.6, 'line', [2900, 373, 3690, 566]], [5.6, 5.75, 'lin', [3690, 566, 3735, 560]],
+  [5.75, 6.3, 'fall', [3735, 560, 3830, 771]], [6.3, 7.0, 'line', [3830, 771, 4390, 829]], [7.0, 7.4, 'fall', [4390, 829, 4520, 972]],
+  [7.4, 8.1, 'line', [4520, 972, 5070, 1028]], [8.1, 8.5, 'fall', [5070, 1028, 5200, 1112]], [8.5, 9.2, 'line', [5200, 1112, 5750, 1168]], [9.2, 9.8, 'fall', [5750, 1168, 5930, 1468]]];
+const PATH_C = [[13.2, 13.7, 'arc', [7230, 870, 7520, 868, 170]], [13.7, 15.6, 'line', [7520, 868, 8880, 1262]], [15.6, 16.0, 'lin', [8880, 1262, 9300, 1268]],
+  [16.0, 17.0, 'loop', [9300, 1090, 178]], [17.0, 17.4, 'lin', [9300, 1268, 9620, 1268]], [17.4, 17.8, 'lin', [9620, 1268, 9880, 1120]], [17.8, 20.4, 'arc', [9880, 1120, 12200, 500, 1300]]];
+const bucketDrop = t => 220 * E.io3(P(t, 9.85, 10.7));
+
+// construcción
+const DOM = 7; for (let i = 0; i < DOM; i++) $('doms').insertAdjacentHTML('beforeend', `<div class="dom" id="d${i}" style="left:${1110 + i * 95}px;top:440px"></div>`);
+for (let r = 0; r < 4; r++) for (let c = 0; c < 7; c++) $('cards').insertAdjacentHTML('beforeend', `<div class="card" id="c${r}_${c}" style="left:${6200 + c * 160}px;top:${800 + r * 160}px"><div class="f"></div><div class="b"><span></span></div></div>`);
+// palabras del mundo: [texto, x, y(base), tamaño, color, tiempo]
+const WORDS = [['UNA IDEA', 180, 260, 150, '#3a1442', .1], ['E', 1080, 425, 110, '#3a1442', 2.3], ['M', 1170, 425, 110, '#3a1442', 2.46], ['P', 1270, 425, 110, '#3a1442', 2.62], ['U', 1362, 425, 110, '#3a1442', 2.78], ['J', 1460, 425, 110, '#3a1442', 2.94], ['A', 1552, 425, 110, '#ff3d8b', 3.1],
+  ['A OTRA,', 2820, 250, 130, '#3a1442', 4.6], ['¡DING!', 3880, 380, 70, '#ff3d8b', 5.78], ['Y OTRA,', 3780, 690, 90, '#3a1442', 6.3], ['Y OTRA,', 4460, 900, 120, '#ff3d8b', 7.4], ['Y OTRA…', 5140, 1060, 150, '#3a1442', 8.5],
+  ['Y DE PRONTO', 6200, 470, 120, '#3a1442', 10.6], ['SIN', 7650, 760, 130, '#3a1442', 14.0], ['JUNTAS', 7980, 880, 130, '#ff3d8b', 14.5], ['ETERNAS.', 8380, 1010, 130, '#3a1442', 15.0], ['TODO EN UN TABLERO.', 8900, 760, 100, '#3a1442', 16.4]];
+WORDS.forEach(([w, x, y, fs, col], i) => $('words').insertAdjacentHTML('beforeend', `<div class="w" id="w${i}" style="left:${x}px;top:${y - fs * .9}px;font-size:${fs}px;color:${col}">${w}</div>`));
+$('words').insertAdjacentHTML('beforeend', `<div class="w" id="cnt" style="left:6200px;top:566px;font-size:120px;color:#ff3d8b">1 IDEA</div>`);
+
+// cámara: sigue a lo que esté pasando, suavizada
+function focus(t) {
+  if (t < 2.1) { const b = seg(t, PATH_A) || { x: 330, y: 300 }; return [Math.max(b.x, 700), Math.max(b.y, 420)]; }
+  if (t < 3.55) return [L(1063, 2100, E.io3(P(t, 2.1, 3.55))), L(608, 600, P(t, 2.1, 3.55))];
+  if (t < 9.8) { const b = seg(t, PATH_B); return [b.x, b.y]; }
+  if (t < 13.2) { const k = E.io3(P(t, 9.8, 10.8)); return [L(5930, 6760, k), L(1468, 1000, k)]; }
+  const b = seg(Math.min(t, 17.8), PATH_C); return [b.x, b.y];
+}
+function cam(t) { let x = 0, y = 0; for (let k = 0; k < 6; k++) { const f = focus(Math.max(0, t - k * .09)); x += f[0]; y += f[1]; } return [x / 6, y / 6]; }
+
+function render(t) {
+  $('hudR').textContent = t < 20.4 ? 'toma única · ' + String(Math.floor(t * 24)).padStart(3, '0') : t < 24.2 ? 'de una idea a mil' : 'chispa';
+  $('hud').style.color = t >= 20.4 && t < 24.2 ? '#f5efe2' : '#3a1442';
+
+  // 1 — la máquina (un solo plano que sigue a la canica)
+  const on1 = t < 20.8; show($('s1'), on1 ? 1 : 0);
+  if (on1) {
+    let [cx, cy] = cam(Math.min(t, 17.9));
+    const z = E.io3(P(t, 17.9, 20.0)), s = L(1, .168, z);
+    cx = L(cx, 5300, z); cy = L(cy, 780, z);
+    const ax = L(800, 960, z), ay = L(650, 560, z);
+    $('world').style.transform = `translate(${ax - cx * s}px, ${ay - cy * s}px) scale(${s})`;
+
+    const bA = seg(t, PATH_A) || (t < .3 ? { x: 330, y: -80 } : { x: 1035, y: 608 });
+    S($('bA'), { left: bA.x + 'px', top: bA.y + 'px', transform: `rotate(${bA.x / 32 / R}deg)` });
+    // fichas de dominó
+    for (let i = 0; i < DOM; i++) { const k = P(t, 2.1 + i * .16, 2.52 + i * .16); $('d' + i).style.transform = `rotate(${(i === DOM - 1 ? 66 : 74) * k * k}deg)`; }
+    // balancín: cae la última ficha y la canica amarilla sale disparada
+    const ang = L(14, -14, E.o3(P(t, 3.42, 3.56)));
+    $('plank').setAttribute('transform', `rotate(${ang} ${PIV[0]} ${PIV[1]})`);
+    let bB = seg(t, PATH_B);
+    if (!bB) { if (t < 3.55) { const p = plankPt(ang); bB = { x: p[0], y: p[1] }; } else bB = { x: 5930, y: 1468 + bucketDrop(t) }; }
+    S($('bB'), { left: bB.x + 'px', top: bB.y + 'px', transform: `rotate(${bB.x / 32 / R}deg)` });
+    // campana
+    const q = t - 5.75; $('bell').setAttribute('transform', `rotate(${q > 0 ? 18 * Math.exp(-2.5 * q) * Math.sin(q * 12) : 0} 3790 410)`);
+    [0, 1].forEach(i => { const k = P(t, 5.75 + i * .18, 6.6 + i * .18); $('rg' + i).setAttribute('r', k * 260); $('rg' + i).style.opacity = k > 0 ? 1 - k : 0; });
+    // cubeta, cuerda y puerta
+    const dr = bucketDrop(t), door = 700 * E.io3(P(t, 9.9, 10.9));
+    $('bucket').setAttribute('transform', `translate(0 ${dr})`);
+    $('rope').setAttribute('d', `M5930 ${1380 + dr} L5960 640 M6000 596 L6750 596 M6794 640 L6760 ${760 - door}`);
+    $('door').style.transform = `translateY(${-door}px)`;
+    // muro de ideas que se voltea en ola
+    for (let r = 0; r < 4; r++) for (let c = 0; c < 7; c++) { const k = E.io3(P(t, 10.9 + (r + c) * .13, 11.4 + (r + c) * .13)); $(`c${r}_${c}`).querySelectorAll('div').forEach((d, j) => d.style.transform = `rotateY(${k * 180 + (j ? 180 : 0)}deg)`); }
+    const n = Math.round(Math.pow(P(t, 10.9, 12.6), 2.2) * 999) + 1; $('cnt').textContent = n === 1 ? '1 IDEA' : n.toLocaleString('es-MX').replace(',', '.') + ' IDEAS'; $('cnt').style.opacity = P(t, 10.8, 11.0);
+    // canica rosa sale del muro
+    const bC = seg(t, PATH_C); S($('bC'), bC ? { display: '', left: bC.x + 'px', top: bC.y + 'px', transform: `rotate(${bC.x / 32 / R}deg)` } : { display: 'none' });
+    // palabras que aparecen con cada impacto
+    WORDS.forEach((w, i) => { const k = E.back(P(t, w[5], w[5] + .45)); S($('w' + i), { opacity: P(t, w[5], w[5] + .08), transform: `scale(${L(.4, 1, k)}) rotate(${(1 - k) * -8}deg)` }); });
+    $('s1').style.opacity = 1 - P(t, 20.4, 20.8);
+  }
+
+  // 2 — frase final en golpes
+  const on2 = t >= 20.4 && t < 24.4; show($('s2'), on2 ? 1 : 0);
+  if (on2) {
+    $('s2').style.clipPath = `circle(${E.io3(P(t, 20.4, 20.9)) * 130}% at 50% 50%)`;
+    [['b1', 20.8], ['b2', 21.3], ['b3', 22.0]].forEach(([id, a]) => { const k = E.back(P(t, a, a + .35)); S($(id), { opacity: P(t, a, a + .05), transform: `scale(${L(1.6, 1, k)})` }); });
+    $('s2').style.opacity = 1 - P(t, 24.0, 24.4);
+  }
+
+  // 3 — logo: la canica es el punto de la i
+  const on3 = t >= 24.0; show($('s3'), on3 ? 1 : 0);
+  if (on3) {
+    const lg = $('logo'); const k = E.back(P(t, 24.2, 24.8)); S(lg, { transform: `translateY(${(1 - k) * 80}px)`, opacity: P(t, 24.2, 24.4) });
+    const ir = $('ii').getBoundingClientRect(), st = $('stage').getBoundingClientRect(), sc = st.width / 1920;
+    const ix = (ir.left - st.left + ir.width / 2) / sc, top = 352;
+    const bl = seg(t, [[24.6, 25.1, 'fall', [ix + 260, -100, ix, top]], [25.1, 25.42, 'arc', [ix, top, ix, top, 120]], [25.42, 25.62, 'arc', [ix, top, ix, top, 40]], [25.62, 25.72, 'arc', [ix, top, ix, top, 10]]]) || (t < 24.6 ? { x: ix + 260, y: -100 } : { x: ix, y: top });
+    S($('bL'), { left: bl.x + 'px', top: bl.y + 'px' });
+    rise($('tag'), t, 25.9, 30); rise($('url'), t, 26.4, 20);
+  }
+}
+
+const stage = $('stage');
+function fit() { stage.style.transform = `translate(-50%,-50%) scale(${Math.min(innerWidth / 1920, innerHeight / 1080)})`; }
+addEventListener('resize', fit); fit();
+document.fonts.ready.then(() => {
+  const fixed = new URLSearchParams(location.search).get('t');
+  if (fixed !== null) render(+fixed);
+  else if (matchMedia('(prefers-reduced-motion: reduce)').matches) render(29);
+  else { const t0 = performance.now(); (function tick(now) { render(((now - t0) / 1000) % DUR); requestAnimationFrame(tick); })(t0); }
+});
+</script>
+</body>
+</html>

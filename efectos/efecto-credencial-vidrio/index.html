@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Credencial de vidrio 3D</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#04161a;--mint:#5ef2c0;--txt:#e9fff8}
+  *{box-sizing:border-box;margin:0}
+  html,body{height:100%}
+  body{background:radial-gradient(60% 50% at 50% 40%,#0b3036,var(--bg));display:grid;place-items:center;font:400 14px/1.4 Manrope,system-ui,sans-serif;color:var(--txt);overflow:hidden}
+  .scene{perspective:1100px}
+  .card{width:300px;height:460px;border-radius:22px;position:relative;transform-style:preserve-3d;will-change:transform;
+        transition:transform .5s cubic-bezier(.2,.8,.2,1);outline:none}
+  .card.live{transition:transform .08s linear}
+  .glass{position:absolute;inset:0;border-radius:inherit;overflow:hidden;
+         box-shadow:0 0 0 1px #c9fff01f inset,0 1px 0 #ffffff40 inset,0 40px 80px -30px #000c,0 0 60px -20px #5ef2c055}
+  .glass .photo{position:absolute;inset:-30px;background:url(fotos/aurora.jpg) center/cover;filter:blur(14px) saturate(1.5) brightness(.95);transform:scale(1.1)}
+  .glass .tint{position:absolute;inset:0;background:linear-gradient(160deg,#0f3b3d40,#031012d9 75%)}
+  .glare{position:absolute;inset:0;border-radius:inherit;pointer-events:none;mix-blend-mode:screen;opacity:.65;
+         background:linear-gradient(115deg,transparent 30%,#d9fff533 44%,#ffffff55 50%,#d9fff533 56%,transparent 70%);background-size:260% 260%}
+  .spot{position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(240px circle at var(--x,50%) var(--y,30%),#ffffff26,transparent 60%)}
+  .content{position:absolute;inset:0;padding:20px;display:flex;flex-direction:column;transform:translateZ(40px)}
+  .top{display:flex;justify-content:space-between;font-weight:700;font-size:12px}
+  .top span{display:flex;align-items:center;gap:6px}
+  .top svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2}
+  .dot{width:7px;height:7px;border-radius:50%;background:var(--mint);box-shadow:0 0 10px var(--mint);animation:pulse 2s infinite}
+  @keyframes pulse{50%{opacity:.4}}
+  .chip{margin-top:26px;width:44px;height:32px;border-radius:7px;background:linear-gradient(135deg,#e8d8a0,#a98a3e);box-shadow:0 0 0 1px #0004 inset;position:relative}
+  .chip::before{content:"";position:absolute;inset:7px 6px;border:1px solid #6b571f88;border-radius:4px}
+  .who{margin-top:auto}
+  .who h2{font:700 24px/1.1 Manrope;letter-spacing:-.01em}
+  .who p{color:#a9d6ca;font-size:13px;margin-top:4px}
+  .id{margin-top:18px;display:flex;justify-content:space-between;align-items:flex-end}
+  .id small{display:block;font-size:11px;color:#8fbdb1;margin-bottom:4px}
+  .id b{font:500 15px/1 'IBM Plex Mono',monospace;letter-spacing:.06em}
+  .fp{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:#ffffff14;box-shadow:0 0 0 1px #ffffff1f inset;color:var(--mint);transform:translateZ(20px);cursor:pointer;transition:background .2s}
+  .fp:hover{background:#5ef2c022}
+  .fp svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round}
+  .shadow{position:absolute;left:10%;right:10%;bottom:-38px;height:30px;background:#000;filter:blur(22px);opacity:.55;border-radius:50%;transform:translateZ(-80px)}
+  .card:focus-visible .glass{box-shadow:0 0 0 2px var(--mint),0 40px 80px -30px #000c}
+  .hint{position:fixed;bottom:28px;left:0;right:0;text-align:center;color:#6fa79a;font-size:13px}
+  @media (prefers-reduced-motion:reduce){.card,.card.live{transition:none}}
+</style>
+</head>
+<body>
+<div class="scene">
+  <div class="card" id="card" tabindex="0" aria-label="Credencial de Valeria Ríos, diseñadora de producto">
+    <div class="shadow"></div>
+    <div class="glass"><div class="photo"></div><div class="tint"></div></div>
+    <div class="glare" id="glare"></div><div class="spot"></div>
+    <div class="content">
+      <div class="top"><span><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>Verificada</span><span><i class="dot"></i>Activa</span></div>
+      <div class="chip"></div>
+      <div class="who"><h2>Valeria Ríos</h2><p>Diseñadora de producto · Lima</p></div>
+      <div class="id"><div><small>N.º de credencial</small><b>4412 0937 2281</b></div>
+        <button class="fp" aria-label="Verificar huella"><svg viewBox="0 0 24 24"><path d="M7 11a5 5 0 0 1 10 0c0 3-.5 5-1.5 7M9.5 11a2.5 2.5 0 0 1 5 0c0 2.5-.5 4.5-1.6 6.6M12 11c0 2.5-.4 4.6-1.6 6.8M4.6 9A8 8 0 0 1 19.6 9M5 14.5c.4 1.5.4 2.8 0 4"/></svg></button></div>
+    </div>
+  </div>
+</div>
+<p class="hint">Mueve el cursor sobre la credencial</p>
+
+<script>
+const card = document.getElementById('card'), glare = document.getElementById('glare');
+const MAX = 14;                                  // grados máximos de inclinación
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let hovering = false;
+function tilt(nx, ny) {                         // nx, ny en -1..1
+  card.style.transform = `rotateY(${nx * MAX}deg) rotateX(${-ny * MAX}deg)`;
+  glare.style.backgroundPosition = `${50 + nx * 45}% ${50 + ny * 45}%`;
+  card.style.setProperty('--x', (nx + 1) * 50 + '%'); card.style.setProperty('--y', (ny + 1) * 50 + '%');
+}
+card.addEventListener('pointermove', e => {
+  if (reduce) return;
+  const r = card.getBoundingClientRect();
+  hovering = true; card.classList.add('live');
+  tilt((e.clientX - r.left) / r.width * 2 - 1, (e.clientY - r.top) / r.height * 2 - 1);
+});
+card.addEventListener('pointerleave', () => { hovering = false; card.classList.remove('live'); tilt(0, 0); });
+// en reposo flota con un vaivén suave
+(function idle(t) {
+  if (!hovering && !reduce) { card.classList.add('live'); tilt(Math.sin(t / 1400) * .45, Math.cos(t / 1900) * .3); }
+  requestAnimationFrame(idle);
+})(0);
+</script>
+</body>
+</html>

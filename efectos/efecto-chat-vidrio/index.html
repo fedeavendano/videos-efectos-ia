@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Efecto chat de vidrio</title>
+<style>
+  :root { --ink: #16161a; --muted: #6b6b73; --green: #22a356; --code-str: #2f7d4a; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #f4f3f1; overflow: hidden;
+    font: 13px/1.6 "Inter", "Segoe UI", system-ui, -apple-system, sans-serif; color: var(--ink);
+    -webkit-font-smoothing: antialiased; }
+  .fit { position: fixed; inset: 0; display: grid; place-items: center; }
+  .stage { position: relative; width: 1193px; height: 674px; flex: none; border-radius: 16px; overflow: hidden;
+    background: #efece8; transform-origin: center; }
+
+  /* ---------- fondo: collage de tarjetas en 3D ---------- */
+  .scene { position: absolute; inset: 0; perspective: 1500px; }
+  .plane { position: absolute; left: -35%; top: -60%; width: 170%; height: 220%; display: flex; gap: 22px; justify-content: center;
+    transform: rotateX(24deg) rotateY(-8deg) rotateZ(-14deg); transform-style: preserve-3d; }
+  .col { width: 230px; flex: none; }
+  .track { display: flex; flex-direction: column; gap: 22px; animation: drift var(--dur) linear infinite; animation-delay: var(--delay); }
+  @keyframes drift { from { transform: translateY(-50%); } to { transform: translateY(0); } }
+  .card { height: 300px; border-radius: 18px; border: 6px solid rgba(255,255,255,.9); position: relative; overflow: hidden;
+    box-shadow: 0 14px 34px rgba(30,20,40,.18); }
+  .wash { position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(ellipse 60% 70% at 50% 50%, rgba(255,255,255,.28), rgba(255,255,255,.06) 75%); }
+
+  /* ---------- ventana de vidrio ---------- */
+  .win { position: absolute; left: 175px; top: 41px; width: 843px; height: 531px; border-radius: 14px; overflow: hidden;
+    background: rgba(255,255,255,.74); backdrop-filter: blur(26px) saturate(1.3); -webkit-backdrop-filter: blur(26px) saturate(1.3);
+    border: 1px solid rgba(255,255,255,.85); box-shadow: 0 30px 70px rgba(30,20,50,.22), 0 2px 6px rgba(0,0,0,.06); }
+  .bar { height: 50px; display: flex; align-items: center; gap: 14px; padding: 0 14px; border-bottom: 1px solid rgba(0,0,0,.06); }
+  .dots { display: flex; gap: 7px; } .dots span { width: 9px; height: 9px; border-radius: 50%; background: #d4d2d6; }
+  .tabs { display: flex; gap: 2px; padding: 3px; border-radius: 10px; background: rgba(0,0,0,.05); }
+  .tab { display: flex; align-items: center; gap: 6px; padding: 5px 11px; border-radius: 8px; color: var(--muted); font-size: 13px;
+    transition: background .2s, color .2s, box-shadow .2s; }
+  .tab.on { background: #fff; color: var(--ink); font-weight: 600; box-shadow: 0 1px 3px rgba(0,0,0,.1); }
+  .tab .ico { width: 14px; text-align: center; font-size: 12px; }
+  .status { margin-left: auto; display: flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 99px; background: rgba(0,0,0,.05); font-size: 12px; }
+  .status .led { width: 7px; height: 7px; border-radius: 50%; background: #b9b7bc; transition: background .3s; }
+  .status.ok .led { background: var(--green); box-shadow: 0 0 0 3px rgba(34,163,86,.15); }
+
+  .body { position: absolute; top: 50px; left: 0; right: 0; bottom: 64px; overflow: hidden; padding: 20px 24px 12px; }
+  .msgs { display: flex; flex-direction: column; gap: 10px; transition: opacity .15s linear; }
+  .msgs.out { opacity: 0; }
+  .in { animation: rise .4s cubic-bezier(.2,.8,.2,1) both; }
+  @keyframes rise { from { opacity: 0; transform: translateY(8px); } }
+  .user { align-self: flex-end; max-width: 604px; background: #1b1b20; color: #fff; border-radius: 10px; padding: 12px 15px; line-height: 1.7; }
+  .user .link { display: inline-flex; gap: 6px; margin: 2px 0 4px; padding: 1px 8px; border-radius: 5px; background: rgba(255,255,255,.12);
+    font: 600 12.5px/1.7 ui-monospace, "Cascadia Code", Consolas, monospace; }
+  .user strong { display: block; }
+  .step { display: flex; align-items: center; gap: 10px; padding: 7px 12px; border-radius: 8px; background: rgba(0,0,0,.045); font-size: 12.5px; }
+  .step .meta { margin-left: auto; color: var(--muted); font-size: 12px; }
+  .spin { width: 12px; height: 12px; border-radius: 50%; border: 2px solid #cfcdd2; border-top-color: #6b6b73; animation: spin .8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .check { width: 12px; color: var(--green); font-weight: 700; }
+  .text { margin: 4px 0 0; font-size: 13px; line-height: 1.75; }
+  .text code, .step code { font: 12px ui-monospace, "Cascadia Code", Consolas, monospace; background: rgba(0,0,0,.06); padding: 1px 5px; border-radius: 4px; }
+  .caret::after { content: ""; display: inline-block; width: 7px; height: 14px; margin-left: 1px; vertical-align: -2px; background: var(--ink); }
+  pre { margin: 2px 0 0; padding: 12px 16px; border-radius: 10px; background: rgba(0,0,0,.045);
+    font: 12.5px/1.8 ui-monospace, "Cascadia Code", Consolas, monospace; white-space: pre; }
+  pre .s { color: var(--code-str); } pre .k { color: #7a4cc2; }
+
+  .ask { position: absolute; left: 16px; right: 16px; bottom: 14px; height: 42px; display: flex; align-items: center; gap: 10px; padding: 0 7px 0 14px;
+    background: #fff; border: 1px solid rgba(0,0,0,.08); border-radius: 10px; color: #8a8a92; }
+  .ask .send { margin-left: auto; width: 28px; height: 28px; border-radius: 7px; background: var(--ink); color: #fff; display: grid; place-items: center; font-size: 14px; }
+
+  /* ---------- sugerencias ---------- */
+  .chips { position: absolute; left: 50%; top: 599px; transform: translateX(-50%); display: flex; align-items: center; gap: 6px; padding: 5px;
+    border-radius: 99px; background: rgba(255,255,255,.7); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+    border: 1px solid rgba(255,255,255,.85); box-shadow: 0 10px 30px rgba(30,20,50,.12); white-space: nowrap; }
+  .chips .lbl { padding: 0 8px; color: var(--muted); font-size: 12.5px; }
+  .chip { padding: 7px 14px; border-radius: 99px; background: #fff; border: 1px solid rgba(0,0,0,.07); font-size: 12.5px; transition: background .25s, color .25s; }
+  .chip.on { background: var(--ink); color: #fff; font-weight: 600; border-color: var(--ink); }
+
+  @media (prefers-reduced-motion: reduce) { .track, .spin { animation: none; } .in { animation: none; } }
+</style>
+</head>
+<body>
+<div class="fit"><div class="stage" id="stage">
+  <div class="scene"><div class="plane" id="plane"></div></div>
+  <div class="wash"></div>
+
+  <div class="win" role="region" aria-label="Demostración de un asistente de código leyendo la documentación">
+    <div class="bar">
+      <div class="dots"><span></span><span></span><span></span></div>
+      <div class="tabs" id="tabs"></div>
+      <div class="status" id="status"><span class="led"></span><span id="statusTxt">llms.txt sin leer</span></div>
+    </div>
+    <div class="body" id="body"><div class="msgs" id="msgs"></div></div>
+    <div class="ask"><span id="askIco"></span><span id="askTxt"></span><span class="send">↑</span></div>
+  </div>
+
+  <div class="chips" id="chips"><span class="lbl">Prueba a preguntar:</span></div>
+</div></div>
+
+<script>
+// ---------- contenido (cámbialo por el tuyo) ----------
+const DOCS = 'docs.nubeapi.dev/llms.txt';
+const TABS = [['Claude Code', '✻', '#d97757'], ['Codex', '●', '#6a6cf0'], ['Cursor', '◆', '#16161a'], ['Gemini CLI', '✦', '#3d8bfd'], ['Windsurf', '≋', '#0f9d8a']];
+const PROMPTS = [
+  { chip: 'Imagen en Python', q: '¿Cómo genero una imagen con NubeAPI en Python?',
+    step2: ['Abrir la documentación de generación de imágenes', 'POST /v1/images'],
+    text: 'El endpoint de imágenes recibe un `prompt` y devuelve la URL de la imagen lista para descargar:',
+    code: ['import requests', '', 'resp = requests.post(', '    "https://api.nubeapi.dev/v1/images",', '    headers={"Authorization": f"Bearer {API_KEY}"},',
+      '    json={"model": "lumen-2", "size": "1536x1024",', '          "prompt": "Un faro al amanecer, acuarela"},', ')', 'print(resp.json()["data"][0]["url"])'] },
+  { chip: 'Respuestas en streaming', q: '¿Cómo recibo la respuesta del modelo en streaming?',
+    step2: ['Abrir la documentación de chat · streaming', 'POST /v1/chat'],
+    text: 'Activa `stream: true` y lee el cuerpo por partes; cada evento trae un trozo de texto en `delta`:',
+    code: ['const res = await fetch("https://api.nubeapi.dev/v1/chat", {', '  method: "POST",', '  headers: { Authorization: `Bearer ${API_KEY}` },',
+      '  body: JSON.stringify({ model: "nube-pro", stream: true,', '    messages: [{ role: "user", content: "Hola" }] }),', '});',
+      'for await (const chunk of res.body) {', '  process.stdout.write(new TextDecoder().decode(chunk));', '}'] },
+  { chip: 'Transcribir un audio', q: '¿Cómo transcribo un audio a texto?',
+    step2: ['Abrir la documentación de audio', 'POST /v1/audio/transcribe'],
+    text: 'Sube el archivo como `multipart/form-data`; la respuesta trae el texto y los tiempos de cada frase:',
+    code: ['curl https://api.nubeapi.dev/v1/audio/transcribe \\', '  -H "Authorization: Bearer $API_KEY" \\', '  -F "model=eco-1" \\',
+      '  -F "language=es" \\', '  -F "file=@entrevista.mp3"', '', '# → { "text": "Hola a todos…", "segments": [...] }'] },
+];
+const CYCLE_MS = 10000;
+
+// ---------- fondo ----------
+const PALETTES = [ // tarjetas de arte con degradados vivos
+  ['#ff7a59', '#ffd36e', '#ff4d8d', '#3b1d5e'], ['#00c2ff', '#7cf5d4', '#2a5bff', '#0b1f4d'], ['#ffb199', '#ff0844', '#ffd700', '#5a0f2e'],
+  ['#a18cd1', '#fbc2eb', '#6a5af9', '#1d1446'], ['#43e97b', '#38f9d7', '#0f766e', '#052e2b'], ['#f6d365', '#fda085', '#e25822', '#3d1a0a'],
+  ['#89f7fe', '#66a6ff', '#c471f5', '#14123b'], ['#ff9a9e', '#fecfef', '#f6416c', '#3c0d2a'], ['#fddb92', '#d1fdff', '#5ee7df', '#204051'],
+  ['#c2e9fb', '#a1c4fd', '#ff7eb3', '#2b2d6e'], ['#f093fb', '#f5576c', '#ffc371', '#3a0f3f'], ['#d4fc79', '#96e6a1', '#2bb673', '#0d3b2a'],
+];
+function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+  t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+// Fotos de stock de demo (picsum.photos) en fotos/01.jpg … 18.jpg. Debajo queda un degradado por si alguna no carga.
+const PHOTOS = Array.from({ length: 18 }, (_, i) => `fotos/${String(i + 1).padStart(2, '0')}.jpg`);
+function card(r, n) {
+  const [a, b, c, d] = PALETTES[(r() * PALETTES.length) | 0], p = () => (r() * 100).toFixed(0) + '%';
+  const el = document.createElement('div'); el.className = 'card';
+  el.style.background = `url(${PHOTOS[n % PHOTOS.length]}) center / cover, radial-gradient(circle at ${p()} ${p()}, ${a} 0, transparent 55%),
+    radial-gradient(circle at ${p()} ${p()}, ${b} 0, transparent 60%), linear-gradient(${(r() * 360) | 0}deg, ${c}, ${d})`;
+  return el;
+}
+(function buildBackground() {
+  const r = rng(5), plane = document.getElementById('plane');
+  for (let c = 0; c < 9; c++) {
+    const col = document.createElement('div'); col.className = 'col';
+    const track = document.createElement('div'); track.className = 'track';
+    const set = Array.from({ length: 6 }, (_, k) => card(r, c * 6 + k));
+    [...set, ...set.map(n => n.cloneNode(true))].forEach(n => track.appendChild(n)); // dos copias = bucle sin saltos
+    track.style.setProperty('--dur', (64 + r() * 16).toFixed(1) + 's'); // ≈ 25 px/s
+    track.style.setProperty('--delay', (-r() * 60).toFixed(1) + 's');
+    col.appendChild(track); plane.appendChild(col);
+  }
+})();
+
+// ---------- escala del escenario a la ventana ----------
+const stage = document.getElementById('stage');
+const fit = () => stage.style.transform = `scale(${Math.min(innerWidth * .915 / 1193, innerHeight * .944 / 674)})`;
+fit(); addEventListener('resize', fit);
+
+// ---------- chat animado ----------
+const $ = id => document.getElementById(id);
+const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const inline = s => esc(s).replace(/`([^`]+)`/g, '<code>$1</code>'); // `código` en línea (solo pares cerrados)
+const hl = s => esc(s).replace(/(&quot;|")(.*?)\1/g, '<span class="s">"$2"</span>').replace(/\b(import|const|await|for|of|new)\b/g, '<span class="k">$1</span>');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const sleep = ms => new Promise(r => setTimeout(r, reduce ? 0 : ms));
+const add = html => { const d = document.createElement('div'); d.innerHTML = html; const el = d.firstElementChild; el.classList.add('in'); $('msgs').appendChild(el); return el; };
+const scrollDown = () => $('body').scrollTo({ top: $('body').scrollHeight, behavior: reduce ? 'auto' : 'smooth' });
+
+$('tabs').innerHTML = TABS.map(([n, i, c]) => `<div class="tab"><span class="ico" style="color:${c}">${i}</span>${n}</div>`).join('');
+$('chips').insertAdjacentHTML('beforeend', PROMPTS.map(p => `<span class="chip">${p.chip}</span>`).join(''));
+
+async function run(n) {
+  const tab = TABS[n % TABS.length], p = PROMPTS[n % PROMPTS.length], t0 = performance.now();
+  $('msgs').classList.add('out'); await sleep(150);
+  $('msgs').innerHTML = ''; $('msgs').classList.remove('out'); $('body').scrollTop = 0;
+  document.querySelectorAll('.tab').forEach((el, i) => el.classList.toggle('on', i === n % TABS.length));
+  document.querySelectorAll('.chip').forEach((el, i) => el.classList.toggle('on', i === n % PROMPTS.length));
+  $('askIco').innerHTML = `<span style="color:${tab[2]}">${tab[1]}</span>`; $('askTxt').textContent = `Pregunta a ${tab[0]}…`;
+  $('status').classList.remove('ok'); $('statusTxt').textContent = 'llms.txt sin leer';
+
+  await sleep(50);
+  add(`<div class="user">Lee el índice de documentación de NubeAPI y responde mis preguntas basándote en él:<br><span class="link">🔗 ${DOCS}</span><strong>Mi pregunta: ${esc(p.q)}</strong></div>`);
+  await sleep(800);
+  const s1 = add(`<div class="step"><span class="spin"></span>Leer ${DOCS}<span class="meta">300+ modelos · toda la documentación</span></div>`);
+  await sleep(1200);
+  s1.firstElementChild.outerHTML = '<span class="check">✓</span>'; $('status').classList.add('ok'); $('statusTxt').textContent = 'llms.txt leído';
+  await sleep(100);
+  const s2 = add(`<div class="step"><span class="spin"></span>${p.step2[0]}<span class="meta">${p.step2[1]}</span></div>`);
+  await sleep(600);
+  s2.firstElementChild.outerHTML = '<span class="check">✓</span>';
+  await sleep(200);
+  const txt = add('<p class="text caret"></p>');
+  for (let i = 1; i <= p.text.length; i += 2) { txt.innerHTML = inline(p.text.slice(0, i)); await sleep(36); } // ~55 caracteres/s
+  txt.innerHTML = inline(p.text); txt.classList.remove('caret');
+  await sleep(100);
+  const pre = add('<pre></pre>');
+  for (const line of p.code) { pre.insertAdjacentHTML('beforeend', hl(line) + '\n'); scrollDown(); await sleep(100); }
+  await new Promise(r => setTimeout(r, Math.max(0, CYCLE_MS - (performance.now() - t0)))); // espera real también con movimiento reducido
+}
+
+(async () => { for (let n = 2; ; n++) await run(n); })(); // empieza en "Cursor", como el video
+</script>
+</body>
+</html>

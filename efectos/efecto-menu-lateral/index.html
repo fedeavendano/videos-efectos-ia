@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Menú lateral escalonado</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;800;900&display=swap" rel="stylesheet">
+<style>
+  :root{--panel:#2735ff;--lime:#d6ff3f;--pink:#ff6fb5;--ease:cubic-bezier(.77,0,.18,1)}
+  *{box-sizing:border-box;margin:0}
+  body{font:500 15px/1.4 Archivo,system-ui,sans-serif;color:#fff;min-height:100vh;overflow:hidden;
+       background:#0d0e12 url(fotos/ventanal.jpg) center/cover}
+  body::before{content:"";position:fixed;inset:0;background:linear-gradient(180deg,#0d0e1299,#0d0e12dd)}
+  button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+  a{color:inherit;text-decoration:none}
+  :focus-visible{outline:2px solid var(--lime);outline-offset:4px}
+  header{position:fixed;top:0;left:0;right:0;z-index:30;display:flex;justify-content:space-between;align-items:center;padding:26px 34px}
+  .brand{font:900 20px/1 Archivo;letter-spacing:-.02em;transition:color .4s}
+  .brand b{color:var(--lime)}
+  .toggle{display:flex;align-items:center;gap:10px;font-weight:800;font-size:15px;height:40px;transition:color .4s}
+  .toggle .lbl{display:inline-block;overflow:hidden;height:18px;line-height:18px}
+  .toggle .lbl span{display:block;transition:transform .5s var(--ease)}
+  .open .toggle .lbl span{transform:translateY(-18px)}
+  .toggle .ic{width:16px;height:16px;position:relative;transition:transform .5s var(--ease)}
+  .toggle .ic::before,.toggle .ic::after{content:"";position:absolute;left:0;right:0;top:7px;height:2px;background:currentColor}
+  .toggle .ic::after{transform:rotate(90deg)}
+  .open .toggle .ic{transform:rotate(225deg)}
+  .open .toggle{color:#fff}
+  .hero{position:relative;z-index:1;height:100vh;display:flex;flex-direction:column;justify-content:flex-end;padding:0 34px 60px}
+  .hero h1{font:900 clamp(56px,11vw,170px)/.85 Archivo;letter-spacing:-.05em;text-transform:uppercase}
+  .hero p{max-width:40ch;color:#c9cbd6;margin-top:18px}
+  /* capas previas + panel */
+  .layer{position:fixed;top:0;right:0;bottom:0;width:min(480px,100%);z-index:20;transform:translateX(102%);transition:transform .7s var(--ease)}
+  .l1{background:var(--lime)} .l2{background:var(--pink)}
+  .panel{background:var(--panel);display:flex;flex-direction:column;padding:110px 40px 36px;z-index:25}
+  .open .layer{transform:none}
+  .open .l1{transition-delay:0s} .open .l2{transition-delay:.07s} .open .panel{transition-delay:.14s}
+  .l1{transition-delay:.14s} .l2{transition-delay:.07s} .panel{transition-delay:0s}
+  nav ol{list-style:none;padding:0;counter-reset:n}
+  nav li{overflow:hidden;line-height:.92}
+  nav li a{display:inline-block;font:900 clamp(38px,4.6vw,58px)/1 Archivo;letter-spacing:-.04em;text-transform:uppercase;position:relative;
+           transform:translateY(105%) rotate(6deg);transform-origin:0 100%;transition:transform .7s var(--ease),color .25s;padding-right:34px}
+  nav li a::after{counter-increment:n;content:"0" counter(n);position:absolute;right:0;top:6px;font:800 14px/1 Archivo;color:var(--lime);letter-spacing:0}
+  .open nav li a{transform:none}
+  .open nav li:nth-child(1) a{transition-delay:.38s} .open nav li:nth-child(2) a{transition-delay:.45s}
+  .open nav li:nth-child(3) a{transition-delay:.52s} .open nav li:nth-child(4) a{transition-delay:.59s}
+  nav li a:hover{color:var(--lime)}
+  .soc{margin-top:auto;opacity:0;transform:translateY(14px);transition:opacity .4s,transform .5s var(--ease)}
+  .open .soc{opacity:1;transform:none;transition-delay:.7s}
+  .soc small{display:block;color:var(--lime);font-weight:800;margin-bottom:10px;letter-spacing:.06em;text-transform:uppercase;font-size:12px}
+  .soc div{display:flex;gap:22px;font-weight:800}
+  .soc a{position:relative} .soc a::after{content:"";position:absolute;left:0;right:0;bottom:-3px;height:2px;background:var(--lime);transform:scaleX(0);transform-origin:left;transition:transform .3s var(--ease)}
+  .soc a:hover::after{transform:scaleX(1)}
+  .scrim{position:fixed;inset:0;z-index:15;background:#0008;opacity:0;pointer-events:none;transition:opacity .5s}
+  .open .scrim{opacity:1;pointer-events:auto}
+  @media (prefers-reduced-motion:reduce){*{transition-duration:.01s!important;transition-delay:0s!important}}
+</style>
+</head>
+<body>
+<header><div class="brand">ONDA<b>.</b></div>
+  <button class="toggle" id="toggle" aria-expanded="false" aria-controls="panel"><span class="lbl"><span>Menú</span><span>Cerrar</span></span><i class="ic"></i></button></header>
+<section class="hero"><h1>Estudio<br>Onda</h1><p>Branding y web para marcas que hacen ruido. Abre el menú arriba a la derecha.</p></section>
+<div class="scrim" id="scrim"></div>
+<div class="layer l1"></div><div class="layer l2"></div>
+<aside class="layer panel" id="panel" aria-label="Menú">
+  <nav><ol><li><a href="#">Inicio</a></li><li><a href="#">Nosotros</a></li><li><a href="#">Proyectos</a></li><li><a href="#">Contacto</a></li></ol></nav>
+  <div class="soc"><small>Redes</small><div><a href="#">Instagram</a><a href="#">Behance</a><a href="#">LinkedIn</a></div></div>
+</aside>
+<script>
+const btn = document.getElementById('toggle'), panel = document.getElementById('panel');
+function set(open) { document.body.classList.toggle('open', open); btn.setAttribute('aria-expanded', open); panel.inert = !open; if (open) setTimeout(() => panel.querySelector('a').focus({ preventScroll: true }), 500); }
+btn.onclick = () => set(!document.body.classList.contains('open'));
+document.getElementById('scrim').onclick = () => set(false);
+addEventListener('keydown', e => e.key === 'Escape' && set(false));
+set(false);
+</script>
+</body>
+</html>

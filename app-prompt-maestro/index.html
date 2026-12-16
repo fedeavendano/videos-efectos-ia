@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Prompt Maestro · Estudio de video con IA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="app.css" />
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="rec"></span><b>PROMPT MAESTRO</b><span class="mono dim">/ estudio de video con IA</span></div>
+  <nav class="steps" id="steps" aria-label="Pasos">
+    <button data-step="0"><span class="tc">01</span>Tipo</button>
+    <button data-step="1"><span class="tc">02</span>Efectos</button>
+    <button data-step="2"><span class="tc">03</span>Guion</button>
+    <button data-step="3"><span class="tc">04</span>Música</button>
+    <button data-step="4"><span class="tc">05</span>Prompt maestro</button>
+    <div class="playhead" id="playhead"></div>
+  </nav>
+  <div class="tcode mono" id="tcode">00:00:00:00</div>
+</header>
+
+<div class="layout">
+<main>
+  <!-- PASO 1 -->
+  <section class="step" data-step="0">
+    <p class="kicker mono">Paso 01</p>
+    <h1>¿Qué tipo de video quieres?</h1>
+    <div class="types" id="types"></div>
+
+    <div class="row">
+      <div class="field"><label>Formato</label><div class="chips" data-key="formato">
+        <button data-v="Horizontal 16:9">Horizontal 16:9</button><button data-v="Vertical 9:16">Vertical 9:16</button><button data-v="Horizontal y vertical">Ambos</button></div></div>
+      <div class="field"><label>Duración aproximada</label><div class="chips" data-key="duracion">
+        <button data-v="15 segundos">15 s</button><button data-v="30 segundos">30 s</button><button data-v="1 minuto">1 min</button><button data-v="2 a 3 minutos">2–3 min</button></div></div>
+    </div>
+    <div class="row">
+      <div class="field"><label for="nombre">Producto o marca</label><input id="nombre" data-key="nombre" placeholder="Ej. NEXA ONE" /></div>
+      <div class="field"><label for="eslogan">Eslogan</label><input id="eslogan" data-key="eslogan" placeholder="Ej. Tu mundo de IA. Un solo toque." /></div>
+      <div class="field"><label for="colores">Colores de marca</label><input id="colores" data-key="colores" placeholder="Ej. negro, violeta #8b5cff, cian #3ee0ff" /></div>
+    </div>
+    <div class="field"><label for="contenido">¿Qué debe contener el video? <span class="dim">Paso a paso</span></label>
+      <textarea id="contenido" data-key="contenido" rows="6"></textarea></div>
+    <div class="field"><label for="cta">CTA final</label><input id="cta" data-key="cta" placeholder="Ej. Disponible en otoño 2027 · nexaone.com" /></div>
+  </section>
+
+  <!-- PASO 2 -->
+  <section class="step" data-step="1">
+    <p class="kicker mono">Paso 02</p>
+    <h1>Elige tus efectos</h1>
+    <p class="lead">Biblioteca de efectos · recursos propios. Cada efecto que marques entra al prompt maestro con su prompt completo.</p>
+    <div class="fxbar"><span class="mono" id="fxcount">0 efectos</span><span class="warn" id="fxwarn">Recomendado: máximo 8 por video</span></div>
+    <div class="fxgrid" id="fxgrid"></div>
+  </section>
+
+  <!-- PASO 3 -->
+  <section class="step" data-step="2">
+    <p class="kicker mono">Paso 03</p>
+    <h1>Escribe el guion</h1>
+    <p class="lead">Lo que la IA debe construir, escena por escena. Carga una plantilla armada con lo que ya elegiste y complétala.</p>
+    <div class="tools"><button class="ghost" id="tpl">Cargar plantilla</button>
+      <label class="check"><input type="checkbox" data-key="iaNarra" /> Que la IA escriba la narración</label></div>
+    <textarea id="guion" data-key="guion" rows="20" class="mono" placeholder="Escena 1 (0:00–0:08) · ..."></textarea>
+  </section>
+
+  <!-- PASO 4 -->
+  <section class="step" data-step="3">
+    <p class="kicker mono">Paso 04</p>
+    <h1>Elige la música</h1>
+    <p class="lead">Fragmentos de unos 35 segundos. Al final adjuntas el archivo junto con el prompt.</p>
+    <div class="tracks" id="tracks"></div>
+  </section>
+
+  <!-- PASO 5 -->
+  <section class="step" data-step="4">
+    <p class="kicker mono">Paso 05</p>
+    <h1>Tu prompt maestro</h1>
+    <p class="lead">Cópialo y pégalo en Claude. Si elegiste música, adjunta también el archivo.</p>
+    <div class="tools"><button class="primary" id="copy">Copiar prompt</button><button class="ghost" id="dl">Descargar .md</button><a class="ghost btn" id="dlmus" download>Descargar música</a><span class="mono dim" id="stats"></span></div>
+    <pre id="out" class="out"></pre>
+  </section>
+
+  <footer class="nav">
+    <button class="ghost" id="prev">← Anterior</button>
+    <button class="primary" id="next">Siguiente →</button>
+  </footer>
+</main>
+
+<aside class="side">
+  <p class="kicker mono">Línea de tiempo</p>
+  <div class="track"><span class="lab mono">V1</span><div id="sTipo" class="val"></div></div>
+  <div class="track"><span class="lab mono">FX</span><div id="sFx" class="val"></div></div>
+  <div class="track"><span class="lab mono">TXT</span><div id="sGuion" class="val"></div></div>
+  <div class="track"><span class="lab mono">A1</span><div id="sMus" class="val"></div></div>
+  <div class="track"><span class="lab mono">CTA</span><div id="sCta" class="val"></div></div>
+</aside>
+</div>
+
+<dialog id="dlg"><div class="dhead"><b id="dtitle"></b><button class="ghost" id="dclose">Cerrar</button></div><pre id="dbody" class="out"></pre></dialog>
+<div class="toast" id="toast"></div>
+
+<script src="efectos.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

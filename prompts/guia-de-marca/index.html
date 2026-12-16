@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>promptium.online — Guía de marca</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="../marca-promptium/logo.js"></script>
+<style>
+  :root{
+    --ink:#0c0a1b; --ink-2:#17142b; --paper:#f5f4f7; --line:#0c0a1b1f; --mute:#6b6880;
+    --violet:#7925f6; --indigo:#614af1; --blue:#2a6bee; --cyan:#03d9f5; --purple:#5f18ef;
+    --grad:linear-gradient(135deg,#6a2ff2 0%,#3b6cf2 50%,#1fe0f2 100%);
+    --display:'Sora',ui-sans-serif,system-ui,sans-serif; --text:'Inter',ui-sans-serif,system-ui,sans-serif; --mono:'JetBrains Mono',ui-monospace,monospace;
+    --gap:16px; --r:6px;
+  }
+  *{box-sizing:border-box;margin:0}
+  body{background:var(--paper);color:var(--ink);font:400 15px/1.55 var(--text);-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1480px;margin:0 auto;padding:56px 40px 80px}
+  header.top{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid var(--ink);padding-bottom:14px;margin-bottom:40px;font:500 12px/1 var(--mono);letter-spacing:.04em;text-transform:uppercase}
+  .grid{display:grid;grid-template-columns:repeat(12,1fr);gap:var(--gap)}
+  .c{background:#fff;border-radius:var(--r);padding:28px;position:relative;overflow:hidden;min-height:220px;display:flex;flex-direction:column;border:1px solid var(--line)}
+  .dark{background:var(--ink);color:var(--paper);border-color:transparent}
+  .k{font:500 11px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mute);display:flex;gap:10px;margin-bottom:auto;padding-bottom:24px}
+  .dark .k{color:#a9a5c4}
+  .k b{color:var(--ink);font-weight:500} .dark .k b{color:var(--paper)}
+  h1{font:800 clamp(44px,6.2vw,96px)/.92 var(--display);letter-spacing:-.045em}
+  h2{font:700 22px/1.15 var(--display);letter-spacing:-.02em;margin-bottom:6px}
+  p.s{color:var(--mute);max-width:42ch;font-size:14px} .dark p.s{color:#a9a5c4}
+  .s1{grid-column:span 8;min-height:440px} .s2{grid-column:span 4} .s3{grid-column:span 4} .s4{grid-column:span 4}
+  .s6{grid-column:span 6} .s12{grid-column:span 12} .s5{grid-column:span 5} .s7{grid-column:span 7} .s3c{grid-column:span 3}
+  .row2{grid-row:span 2}
+  img.logo{width:100%;height:auto;display:block}
+  .center{flex:1;display:grid;place-items:center}
+  .hero .glow{position:absolute;inset:auto -10% -60% 30%;height:120%;background:radial-gradient(closest-side,#5f18ef55,transparent);pointer-events:none}
+  .hero .logo{max-width:640px;margin:8px 0 34px}
+  .meta{display:grid;grid-template-columns:repeat(3,auto);gap:28px;justify-content:start;font:500 12px/1.4 var(--mono);color:#a9a5c4}
+  .meta b{display:block;color:var(--paper);font:600 13px/1.4 var(--text)}
+  /* versiones */
+  .ver{display:grid;grid-template-columns:1fr 1fr;gap:10px;flex:1}
+  .ver figure{border-radius:4px;display:grid;place-items:center;padding:22px;min-height:120px;position:relative}
+  .ver figcaption{position:absolute;left:10px;bottom:8px;font:500 10px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;opacity:.6}
+  /* espacio libre */
+  .clear{position:relative;flex:1;display:grid;place-items:center}
+  .clear .box{position:relative;padding:44px;outline:1px dashed var(--violet);outline-offset:-1px;background:
+     repeating-linear-gradient(45deg,#7925f610 0 6px,transparent 6px 12px)}
+  .clear .box img{height:96px;width:auto;display:block;background:var(--paper)}
+  .clear .x{position:absolute;font:500 11px/1 var(--mono);color:var(--violet)}
+  .clear .x.t{top:14px;left:50%;transform:translateX(-50%)} .clear .x.l{left:14px;top:50%;transform:translateY(-50%)}
+  .clear .x.r{right:14px;top:50%;transform:translateY(-50%)} .clear .x.b{bottom:14px;left:50%;transform:translateX(-50%)}
+  .rule{display:flex;gap:14px;font:500 12px/1.4 var(--mono);color:var(--mute);margin-top:16px}
+  /* paleta */
+  .pal{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;flex:1}
+  .sw{border-radius:4px;padding:14px;display:flex;flex-direction:column;justify-content:flex-end;min-height:150px;color:#fff;font:500 12px/1.35 var(--mono);cursor:copy;border:0;text-align:left;transition:transform .25s cubic-bezier(.2,.8,.2,1)}
+  .sw:hover{transform:translateY(-3px)} .sw:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+  .sw b{font:600 14px/1.2 var(--text);margin-bottom:4px}
+  .sw.light{color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+  .sw.wide{grid-column:span 2}
+  .toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);opacity:0;background:var(--ink);color:var(--paper);font:500 12px var(--mono);padding:10px 14px;border-radius:999px;transition:.3s}
+  .toast.on{opacity:1;transform:translate(-50%,0)}
+  /* tipografía */
+  .type{display:grid;grid-template-columns:1.2fr 1fr;gap:28px;flex:1;align-items:end}
+  .aa{font:700 clamp(96px,11vw,168px)/.8 var(--display);letter-spacing:-.06em;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .spec{border-top:1px solid var(--line);padding:12px 0;display:grid;grid-template-columns:90px 1fr;gap:12px;font-size:13px}
+  .spec span{font:500 11px/1.6 var(--mono);color:var(--mute);text-transform:uppercase;letter-spacing:.06em}
+  .scale p{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-top:1px solid #ffffff1a;padding:10px 0}
+  .scale small{font:500 10px var(--mono);color:#a9a5c4;margin-right:12px;display:inline-block;width:52px}
+  /* patrones */
+  .pats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;flex:1}
+  .pat{border-radius:4px;min-height:160px}
+  .p1{background-color:var(--ink);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Cpath d='M24 12 Q25.5 22.5 36 24 Q25.5 25.5 24 36 Q22.5 25.5 12 24 Q22.5 22.5 24 12Z' fill='%23614af1'/%3E%3C/svg%3E")}
+  .p2{background:repeating-linear-gradient(90deg,transparent 0 14px,#f5f4f7 14px 16px),linear-gradient(180deg,var(--violet) 0 33.3%,var(--blue) 0 66.6%,var(--cyan) 0)}
+  .p3{background:radial-gradient(circle at 20% 20%,#7925f6 0,transparent 45%),radial-gradient(circle at 80% 30%,#03d9f5 0,transparent 40%),radial-gradient(circle at 50% 90%,#2a6bee 0,transparent 50%),var(--ink);filter:saturate(1.1)}
+  /* íconos */
+  .icons{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;flex:1}
+  .ic{border:1px solid var(--line);border-radius:4px;display:grid;place-items:center;aspect-ratio:1;transition:background .2s,color .2s}
+  .ic svg{width:34px;height:34px;stroke:currentColor;stroke-width:2.2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+  .ic:hover{background:var(--ink);color:var(--cyan)}
+  /* aplicaciones */
+  .app{padding:0;min-height:300px}
+  .app img.ph{width:100%;height:100%;object-fit:cover;display:block;transition:transform .8s cubic-bezier(.2,.8,.2,1)}
+  .app:hover img.ph{transform:scale(1.04)}
+  .app .tag{position:absolute;left:16px;bottom:14px;font:500 11px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--paper);background:#0c0a1bb3;padding:8px 10px;border-radius:999px;backdrop-filter:blur(6px)}
+  .appicon{display:flex;gap:18px;align-items:flex-end;flex:1;justify-content:center}
+  .appicon i{display:grid;place-items:center;background:var(--ink);border-radius:22%;box-shadow:0 20px 40px -18px #5f18ef}
+  .appicon i img{width:62%}
+  .web{flex:1;border-radius:4px;background:var(--ink);padding:14px 16px;display:flex;flex-direction:column;gap:14px;color:var(--paper)}
+  .web nav{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#a9a5c4}
+  .web nav img{height:20px}
+  .web .cta{background:var(--grad);color:#fff;border-radius:999px;padding:6px 12px;font-weight:600}
+  .web h3{font:700 30px/1 var(--display);letter-spacing:-.03em;max-width:12ch;margin-top:auto}
+  .web h3 em{font-style:normal;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+  footer{margin-top:40px;border-top:1px solid var(--ink);padding-top:14px;display:flex;justify-content:space-between;font:500 12px var(--mono);color:var(--mute)}
+  @media (max-width:1100px){ .s1,.s7,.s5,.s6{grid-column:span 12} .s2,.s3,.s4,.s3c{grid-column:span 6} }
+  @media (max-width:700px){ .wrap{padding:28px 16px 48px} .grid > *{grid-column:span 12 !important} .pal{grid-template-columns:repeat(2,1fr)} .type{grid-template-columns:1fr} .meta{grid-template-columns:1fr 1fr} }
+  @media (prefers-reduced-motion:reduce){ *{transition:none!important} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top"><span>promptium.online</span><span>Guía de marca — v1.0</span><span>2026</span></header>
+
+  <main class="grid">
+    <!-- 01 hero -->
+    <section class="c s1 dark hero">
+      <div class="glow"></div>
+      <div class="k"><b>01</b> Marca</div>
+      <img class="logo" data-logo='{}' alt="Logotipo promptium.online">
+      <h1>Prompts que<br>hablan claro.</h1>
+      <div class="meta" style="margin-top:28px">
+        <div>Personalidad<b>Precisa, cercana, luminosa</b></div>
+        <div>Símbolo<b>Chat + chispa de IA</b></div>
+        <div>Tono<b>Directo, sin jerga</b></div>
+      </div>
+    </section>
+
+    <!-- 02 versiones -->
+    <section class="c s4 row2">
+      <div class="k"><b>02</b> Versiones del logotipo</div>
+      <div class="ver" style="grid-template-columns:1fr">
+        <figure style="background:var(--ink)"><img class="logo" data-logo='{}' alt="Principal sobre oscuro"><figcaption style="color:#fff">Principal · oscuro</figcaption></figure>
+        <figure style="background:var(--paper)"><img class="logo" data-logo='{"text":"#0c0a1b"}' alt="Principal sobre claro"><figcaption>Principal · claro</figcaption></figure>
+        <div class="ver">
+          <figure style="background:var(--grad)"><img class="logo" style="width:56%" data-logo='{"iconOnly":true,"icon":"#ffffff"}' alt="Ícono blanco"><figcaption style="color:#fff">Ícono · mono</figcaption></figure>
+          <figure style="background:var(--ink)"><img class="logo" style="width:56%" data-logo='{"iconOnly":true}' alt="Ícono color"><figcaption style="color:#fff">Ícono · color</figcaption></figure>
+          <figure style="background:#fff;box-shadow:inset 0 0 0 1px var(--line)"><img class="logo" data-logo='{"text":"#0c0a1b","dot":"#0c0a1b","icon":"#0c0a1b"}' alt="Monocromo tinta"><figcaption>Mono · tinta</figcaption></figure>
+          <figure style="background:var(--purple)"><img class="logo" data-logo='{"text":"#fff","dot":"#fff","icon":"#fff"}' alt="Monocromo blanco"><figcaption style="color:#fff">Mono · blanco</figcaption></figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- 03 espacio libre -->
+    <section class="c s4">
+      <div class="k"><b>03</b> Espacio libre</div>
+      <div class="clear">
+        <div class="box"><img data-logo='{"iconOnly":true}' alt="Ícono con área de protección">
+          <span class="x t">x</span><span class="x l">x</span><span class="x r">x</span><span class="x b">x</span></div>
+      </div>
+      <div class="rule"><span>x = altura de un bloque del ícono</span><span>Mín. digital 24 px · impreso 8 mm</span></div>
+    </section>
+
+    <!-- 04 tipografía (oscuro) -->
+    <section class="c s4 dark">
+      <div class="k"><b>04</b> Escala tipográfica</div>
+      <div class="scale">
+        <p style="font:700 40px/1 var(--display);letter-spacing:-.04em"><small>H1 · 40</small>Prompt claro</p>
+        <p style="font:700 26px/1 var(--display);letter-spacing:-.02em"><small>H2 · 26</small>Respuestas útiles</p>
+        <p style="font:500 16px/1.3 var(--text)"><small>Body · 16</small>Escribe mejor, obtén más.</p>
+        <p style="font:400 12px/1.3 var(--mono)"><small>Mono · 12</small>/promptium --modo=claro</p>
+      </div>
+    </section>
+
+    <!-- 05 paleta -->
+    <section class="c s7">
+      <div class="k"><b>05</b> Paleta de color <span style="margin-left:auto">clic para copiar HEX</span></div>
+      <div class="pal" id="pal"></div>
+    </section>
+
+    <!-- 06 combinación tipográfica -->
+    <section class="c s5">
+      <div class="k"><b>06</b> Combinación tipográfica</div>
+      <div class="type">
+        <div class="aa">Aa</div>
+        <div>
+          <div class="spec"><span>Titulares</span><div><b style="font-family:var(--display)">Sora</b> 700–800 · tracking −4%</div></div>
+          <div class="spec"><span>Texto</span><div><b>Inter</b> 400–600 · 15/1.55</div></div>
+          <div class="spec"><span>Código</span><div><b style="font-family:var(--mono)">JetBrains Mono</b> 400–500</div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 07 patrones -->
+    <section class="c s6">
+      <div class="k"><b>07</b> Patrones</div>
+      <div class="pats">
+        <div class="pat p1" title="Chispa repetida"></div>
+        <div class="pat p2" title="Bloques del ícono"></div>
+        <div class="pat p3" title="Malla de gradiente"></div>
+      </div>
+    </section>
+
+    <!-- 08 íconos -->
+    <section class="c s6">
+      <div class="k"><b>08</b> Íconos — trazo 2.2, esquinas redondas</div>
+      <div class="icons">
+        <div class="ic" title="Chat"><svg viewBox="0 0 32 32"><path d="M8 6h16a4 4 0 0 1 4 4v9a4 4 0 0 1-4 4H14l-6 5v-5a4 4 0 0 1-4-4v-9a4 4 0 0 1 4-4z"/></svg></div>
+        <div class="ic" title="Chispa"><svg viewBox="0 0 32 32"><path d="M16 4q1.5 10.5 12 12-10.5 1.5-12 12-1.5-10.5-12-12 10.5-1.5 12-12z"/></svg></div>
+        <div class="ic" title="Prompt"><svg viewBox="0 0 32 32"><path d="M6 10l6 6-6 6M15 23h11"/></svg></div>
+        <div class="ic" title="Lista"><svg viewBox="0 0 32 32"><rect x="5" y="6" width="5" height="5" rx="1.5"/><rect x="5" y="14" width="5" height="5" rx="1.5"/><rect x="5" y="22" width="5" height="5" rx="1.5"/><path d="M15 8.5h12M15 16.5h12M15 24.5h8"/></svg></div>
+        <div class="ic" title="Rayo"><svg viewBox="0 0 32 32"><path d="M18 3 7 18h8l-2 11 12-16h-8z"/></svg></div>
+        <div class="ic" title="Web"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="11"/><path d="M5 16h22M16 5c3.5 3.5 4.5 7 4.5 11S19.5 23.5 16 27c-3.5-3.5-4.5-7-4.5-11S12.5 8.5 16 5z"/></svg></div>
+        <div class="ic" title="Copiar"><svg viewBox="0 0 32 32"><rect x="10" y="10" width="15" height="17" rx="3"/><path d="M7 21V8a3 3 0 0 1 3-3h10"/></svg></div>
+        <div class="ic" title="Enviar"><svg viewBox="0 0 32 32"><path d="M5 15 27 5l-7 22-4-9z M16 18l11-13"/></svg></div>
+      </div>
+    </section>
+
+    <!-- 09 aplicaciones -->
+    <section class="c s7 app"><img class="ph" src="aplicacion-maqueta.jpg" alt="Papelería: bolsa, caja, taza y tarjetas con la marca"><span class="tag">09 · Papelería y empaque</span></section>
+    <section class="c s5 app"><img class="ph" src="aplicacion-cromo.jpg" alt="Logo extruido en cromo"><span class="tag">09 · Señalética 3D</span></section>
+
+    <section class="c s6">
+      <div class="k"><b>09</b> Aplicación — web</div>
+      <div class="web">
+        <nav><img data-logo='{}' alt="promptium"><span>Biblioteca · Cursos · Precios</span><span class="cta">Empieza gratis</span></nav>
+        <h3>Prompts que <em>hablan claro.</em></h3>
+      </div>
+    </section>
+    <section class="c s6">
+      <div class="k"><b>09</b> Aplicación — ícono de app y avatar</div>
+      <div class="appicon">
+        <i style="width:132px;height:132px"><img data-logo='{"iconOnly":true}' alt="Ícono de app 132"></i>
+        <i style="width:84px;height:84px"><img data-logo='{"iconOnly":true}' alt="Ícono de app 84"></i>
+        <i style="width:52px;height:52px;border-radius:50%;background:var(--grad)"><img data-logo='{"iconOnly":true,"icon":"#ffffff"}' alt="Avatar"></i>
+        <i style="width:32px;height:32px;border-radius:8px"><img data-logo='{"iconOnly":true}' alt="Favicon"></i>
+      </div>
+    </section>
+  </main>
+
+  <footer><span>© promptium.online</span><span>Logo trazado del archivo original — no redibujar</span></footer>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+// logos desde el trazado compartido
+document.querySelectorAll('[data-logo]').forEach(i => i.src = PROMPTIUM.url(JSON.parse(i.dataset.logo)));
+
+// paleta (valores medidos del logo original)
+const pal = [
+  ['Violeta', '#7925F6', 'Bloque 1'], ['Índigo', '#614AF1', 'Chispa'], ['Azul', '#2A6BEE', 'Bloque 2'], ['Cian', '#03D9F5', 'Bloque 3'],
+  ['Púrpura', '#5F18EF', '.online'], ['Tinta', '#0C0A1B', 'Fondo'], ['Papel', '#F5F4F7', 'Fondo claro', 'light'], ['Gradiente', '#6A2FF2 → #1FE0F2', 'Burbuja', 'grad']
+];
+const box = document.getElementById('pal'), toast = document.getElementById('toast');
+for (const [n, hex, use, kind] of pal) {
+  const b = document.createElement('button');
+  b.className = 'sw' + (kind === 'light' ? ' light' : '');
+  b.style.background = kind === 'grad' ? 'var(--grad)' : hex;
+  b.innerHTML = `<b>${n}</b>${hex}<br><span style="opacity:.7">${use}</span>`;
+  b.onclick = () => { navigator.clipboard?.writeText(hex); toast.textContent = `Copiado ${hex}`; toast.classList.add('on'); clearTimeout(b.t); b.t = setTimeout(() => toast.classList.remove('on'), 1400); };
+  box.appendChild(b);
+}
+window.READY = true;
+</script>
+</body>
+</html>
